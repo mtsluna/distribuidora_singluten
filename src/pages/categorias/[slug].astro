@@ -76,7 +76,9 @@ const schema = {
     {
       // Sólo se afirma lo que está visible en el HTML: nombre, marca y
       // presentación salen de la misma etiqueta que se renderiza en la card.
-      // Sin `offers`: los precios son mayoristas y no son públicos.
+      // Los ítems no se tipan como `Product`: Google exige `offers`, `review`
+      // o `aggregateRating` en todo Product, y los precios mayoristas no son
+      // públicos. Un ListItem con nombre, imagen y ancla no dispara esa validación.
       "@type": "ItemList",
       "@id": `${SITE_URL}/categorias/${cat.slug}/#list`,
       "name": `${cat.name} sin gluten`,
@@ -86,14 +88,9 @@ const schema = {
       "itemListElement": cat.productos.map((p, i) => ({
         "@type": "ListItem",
         "position": i + 1,
-        "item": {
-          "@type": "Product",
-          "@id": `${SITE_URL}/categorias/${cat.slug}/#producto-${p.id}`,
-          "name": nombreCompleto(p),
-          "image": p.imagen,
-          "category": `${cat.name} sin gluten`,
-          ...(p.marca ? { "brand": { "@type": "Brand", "name": p.marca } } : {}),
-        }
+        "name": nombreCompleto(p),
+        "image": p.imagen,
+        "url": `${SITE_URL}/categorias/${cat.slug}/#producto-${p.id}`
       }))
     }
   ]
