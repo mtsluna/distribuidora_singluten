@@ -66,7 +66,8 @@ const nombre = cat.name.toLowerCase();
 
 const title = `${cat.name} Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo`;
 const description = `Distribuidora mayorista de ${nombre} sin gluten en Mendoza, San Juan y San Luis. ${vacia ? 'Consultá disponibilidad por WhatsApp' : `${cat.count} productos certificados por ANMAT`}. Solo venta a comercios.`;
-const image = vacia ? undefined : SITE_URL + cat.productos[0].imagen;
+// Se arman con scripts/generar-compartir.mjs
+const image = vacia ? undefined : `${SITE_URL}/images/compartir/${cat.slug}.jpg`;
 
 const mensaje = `Hola, quiero consultar ${vacia ? 'la disponibilidad' : 'precios mayoristas'} de ${cat.name} sin gluten.`;
 const whatsappHref = whatsapp(mensaje);
@@ -114,7 +115,7 @@ const schema = {
 };
 ---
 
-<Layout title={title} description={description} image={image}>
+<Layout title={title} description={description} image={image} altCompartir={vacia ? undefined : `${cat.name} sin gluten al por mayor`}>
   <Header />
 
   <main id="contenido">

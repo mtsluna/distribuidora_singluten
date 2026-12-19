@@ -1,4 +1,4 @@
-import { ordenCategorias, products, type Product } from './products';
+import { ordenCategorias, products, type Product } from './products.ts';
 
 export type { Product };
 

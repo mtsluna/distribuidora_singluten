@@ -6,13 +6,20 @@ import { categories, totalProductos } from '../data/categories.ts';
 interface Props {
   title?: string;
   description?: string;
+  /** Título, texto e imagen de la vista previa al compartir el enlace. La imagen es un JPG de 1200×630. */
+  tituloCompartir?: string;
+  textoCompartir?: string;
   image?: string;
+  altCompartir?: string;
 }
 
 const {
   title = "Distribuidora Sin Gluten | Mayorista Sin gluten | Cuyo, Argentina",
   description = "Distribuidora mayorista de productos sin gluten y sin gluten en Cuyo. Más de 10 años de experiencia abasteciendo Mendoza, San Juan y San Luis.",
-  image = `https://www.distribuidorasingluten.com.ar/images/logo.png`,
+  tituloCompartir = title,
+  textoCompartir = description,
+  image = `https://www.distribuidorasingluten.com.ar/images/compartir/inicio.jpg`,
+  altCompartir = "Distribuidora mayorista Sin Gluten: galletas, fideos y premezclas",
 } = Astro.props;
 
 const canonicalURL = Astro.url.toString();
@@ -150,19 +157,20 @@ const schemaOrg = {
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={tituloCompartir} />
+    <meta property="og:description" content={textoCompartir} />
     <meta property="og:image" content={image} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={altCompartir} />
     <meta property="og:locale" content="es_AR" />
     <meta property="og:site_name" content="Distribuidora Sin Gluten" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={tituloCompartir} />
+    <meta name="twitter:description" content={textoCompartir} />
     <meta name="twitter:image" content={image} />
 
     <!-- Favicon -->
