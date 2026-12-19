@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import { categories, totalProductos } from '../data/categories.ts';
 
 interface Props {
@@ -168,35 +169,18 @@ const schemaOrg = {
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.ico" />
+    <meta name="theme-color" content="#00694a" />
 
+    <!-- Letra de los títulos. La serif no se adelanta para no demorar la foto de portada -->
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
 
     <!-- Schema.org -->
     <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
   </head>
-  <body class="bg-[#FAFAF8] text-[#1C1C1C] font-sans antialiased">
+  <body class="font-sans antialiased">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
+      Ir al contenido
+    </a>
     <slot />
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --color-primary: #2D6A4F;
-    --color-accent: #D4A574;
-    --color-bg: #FAFAF8;
-    --color-text: #1C1C1C;
-    --color-muted: #6B7280;
-    --color-whatsapp: #25D366;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    font-family: 'Inter', sans-serif;
-  }
-
-  h1, h2, h3 {
-    font-family: 'Playfair Display', serif;
-  }
-</style>

@@ -21,8 +21,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // /llms.txt no es una página del sitio: no va al sitemap.
-      filter: url => !url.endsWith('/llms.txt'),
+      // /llms.txt y /buscador.json no son páginas del sitio: no van al sitemap.
+      filter: url => !/\/(llms\.txt|buscador\.json)$/.test(url),
       serialize(item) {
         const { pathname } = new URL(item.url);
         const fecha = lastmod.get(pathname);

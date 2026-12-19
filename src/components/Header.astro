@@ -1,48 +1,262 @@
 ---
+import Icon from './Icon.astro';
+import { categories } from '../data/categories.ts';
+
+// Las que entran en la cinta; el resto está en "Más categorías"
+const destacadas = categories.slice(0, 7);
+const institucional = [
+  { href: '/#nosotros', texto: 'Nosotros' },
+  { href: '/#cobertura', texto: 'Cobertura' },
+  { href: '/#preguntas-frecuentes', texto: 'FAQ' },
+];
+const actual = Astro.url.pathname;
 ---
 
-<header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/95 backdrop-blur-sm border-b border-gray-100">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16 lg:h-20">
-      <!-- Logo -->
-      <a href="/" class="flex items-center gap-2 group">
-        <img
-          src={`${import.meta.env.BASE_URL}images/logo.png`}
-          alt="Distribuidora Sin Gluten"
-          class="w-8 h-8 rounded-full object-cover"
-        />
-        <div class="leading-tight">
-          <span class="block text-[#1C1C1C] text-sm font-semibold tracking-wide group-hover:text-[#2D6A4F] transition-colors">Distribuidora</span>
-          <span class="block text-[#2D6A4F] text-xs font-light tracking-widest uppercase">Sin Gluten</span>
-        </div>
-      </a>
+<header id="header" class="sticky top-0 z-50 border-b border-line bg-white">
+  <div class="contenedor encabezado">
+    <button id="abrir-menu" type="button" class="menu-boton" aria-controls="menu" aria-expanded="false" aria-label="Categorías">
+      <Icon nombre="menu" tam={26} class="icono-abrir" />
+      <Icon nombre="cerrar" tam={26} class="icono-cerrar" />
+    </button>
 
-      <!-- Nav desktop -->
-      <nav class="hidden md:flex items-center gap-8">
-        <a href="/#nosotros" class="text-[#1C1C1C]/70 hover:text-[#2D6A4F] text-sm font-medium transition-colors">Nosotros</a>
-        <a href="/#categorias" class="text-[#1C1C1C]/70 hover:text-[#2D6A4F] text-sm font-medium transition-colors">Categorías</a>
-        <a href="/#cobertura" class="text-[#1C1C1C]/70 hover:text-[#2D6A4F] text-sm font-medium transition-colors">Cobertura</a>
-        <a href="/#preguntas-frecuentes" class="text-[#1C1C1C]/70 hover:text-[#2D6A4F] text-sm font-medium transition-colors">FAQ</a>
-        <a href="/#contacto" class="bg-[#2D6A4F] hover:bg-[#245840] text-white text-sm font-medium px-5 py-2.5 rounded-full transition-colors">
-          Solicitá Precios
-        </a>
-      </nav>
-
-      <!-- Mobile CTA -->
-      <a href="/#contacto" class="md:hidden bg-[#2D6A4F] text-white text-xs font-medium px-4 py-2 rounded-full transition-colors">
-        Precios
-      </a>
+    <div class="enlaces">
+      <a href="/#contacto" class="font-semibold text-leaf">Solicitá Precios</a>
+      {institucional.map(e => <a href={e.href}>{e.texto}</a>)}
     </div>
+
+    <a href="/" class="marca">
+      <img src="/images/logo-chico.webp" alt="Distribuidora Sin Gluten" width="64" height="64" />
+      <span class="whitespace-nowrap leading-none">
+        <span class="block text-sm">Distribuidora</span>
+        <span class="mt-0.5 block text-2xl font-bold [font-stretch:62%]">Sin Gluten</span>
+      </span>
+    </a>
+
+    <form id="buscador" class="buscador" role="search" action="/#categorias">
+      <label for="buscar" class="sr-only">Buscá un producto o una marca</label>
+      <input id="buscar" type="search" class="campo" placeholder="Buscá productos" autocomplete="off" enterkeyhint="search" aria-controls="resultados" />
+      <button type="submit" class="lupa" aria-label="Buscar"><Icon nombre="buscar" tam={22} /></button>
+      <div id="resultados" class="resultados" hidden>
+        <p id="estado-busqueda" class="px-2 pb-2 pt-1 text-sm text-muted" role="status"></p>
+        <ul id="lista-resultados"></ul>
+      </div>
+    </form>
+
   </div>
+
+  <nav id="menu" class="menu" aria-label="Todas las categorías">
+    <div class="contenedor py-4 lg:py-7">
+      <ul class="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
+        {categories.map(c => (
+          <li>
+            <a href={`/categorias/${c.slug}/`} class="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2 leading-tight hover:text-leaf" aria-current={actual.includes(`/${c.slug}/`) ? 'page' : undefined}>
+              <span class="font-medium">{c.name}</span>
+              <span class="text-sm text-muted">{c.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+        <a href="/#categorias" class="inline-flex min-h-11 items-center font-semibold text-leaf">Ver todo el catálogo</a>
+        {institucional.map(e => <a href={e.href} class="inline-flex min-h-11 items-center lg:hidden">{e.texto}</a>)}
+      </div>
+      <a href="/#contacto" class="boton boton-verde mt-3 w-full lg:hidden">Solicitá precios</a>
+    </div>
+  </nav>
 </header>
 
+<nav class="cinta" aria-label="Principal">
+  <ul class="contenedor">
+    {destacadas.map(c => <li><a href={`/categorias/${c.slug}/`} aria-current={actual.includes(`/${c.slug}/`) ? 'page' : undefined}>{c.name}</a></li>)}
+    <li>
+      <button type="button" aria-controls="menu" aria-expanded="false">Más categorías <Icon nombre="chevron-abajo" tam={16} /></button>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .encabezado {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'menu marca .' 'buscar buscar buscar';
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem 0.75rem;
+  }
+  .marca { grid-area: marca; display: flex; align-items: center; gap: 0.625rem; border-radius: 8px; }
+  .marca img { width: 3rem; height: 3rem; }
+  .enlaces { display: none; grid-area: enlaces; }
+  .enlaces a { padding-block: 0.75rem; font-size: 0.9375rem; text-underline-offset: 4px; white-space: nowrap; }
+  .enlaces a:hover { color: var(--color-leaf); text-decoration: underline; }
+  .buscador { grid-area: buscar; position: relative; }
+  .menu-boton { grid-area: menu; justify-self: start; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: -0.5rem; border-radius: 8px; color: var(--color-leaf); }
+
+  @media (width >= 64rem) {
+    .encabezado { grid-template-areas: 'enlaces marca buscar'; gap: 1rem; padding-block: 0.625rem; }
+    .menu-boton { display: none; }
+    .enlaces { display: flex; gap: 1.25rem; }
+    .marca img { width: 4rem; height: 4rem; }
+    .buscador { justify-self: end; width: 100%; max-width: 18rem; }
+  }
+  @media (width >= 96rem) { .buscador { max-width: 22rem; } }
+
+  .buscador .campo { min-height: 2.875rem; border-radius: 999px; padding: 0.5rem 3rem 0.5rem 1.25rem; border-color: #a9b2ac; }
+  .buscador .campo:focus { border-color: var(--color-leaf); }
+  .buscador .campo::-webkit-search-cancel-button { display: none; }
+  .lupa { position: absolute; top: 0; right: 0.25rem; display: grid; place-items: center; width: 2.75rem; height: 2.875rem; border-radius: 999px; color: var(--color-leaf); }
+
+  .resultados {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 100%;
+    max-height: min(34rem, calc(100dvh - 10rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    background: #fff;
+    border-radius: var(--radius-tile);
+    box-shadow: 0 0 0 1px var(--color-line), 0 20px 40px -16px rgb(23 34 29 / 0.35);
+  }
+  @media (width >= 64rem) { .resultados { width: 28rem; } }
+
+  .menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+    background: #fff;
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 24px 40px -24px rgb(23 34 29 / 0.45);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 160ms, transform 160ms, visibility 160ms;
+  }
+  .menu.abierto { visibility: visible; opacity: 1; transform: none; }
+  #abrir-menu[aria-expanded='false'] :global(.icono-cerrar),
+  #abrir-menu[aria-expanded='true'] :global(.icono-abrir) { display: none; }
+
+  .cinta { display: none; }
+  @media (width >= 64rem) {
+    .cinta { display: block; border-bottom: 1px solid var(--color-line); }
+    .cinta ul { display: flex; justify-content: space-between; }
+    .cinta a, .cinta button { display: flex; align-items: center; gap: 0.25rem; height: 3rem; white-space: nowrap; font-size: 0.9375rem; font-weight: 600; }
+    .cinta a:hover, .cinta button:hover, .cinta a[aria-current] { color: var(--color-leaf); }
+    .cinta a:hover, .cinta a[aria-current], .cinta button[aria-expanded='true'] { box-shadow: inset 0 -4px 0 var(--color-leaf); }
+    /* El menú se abre debajo de la cinta, que no es fija */
+    .menu { top: calc(100% + 3rem + 1px); }
+  }
+</style>
+
 <script>
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 80) {
-      header?.classList.add('shadow-lg');
-    } else {
-      header?.classList.remove('shadow-lg');
+  import { whatsapp } from '../lib/contacto.ts';
+
+  /* ---------- Menú de categorías ---------- */
+  const botones = document.querySelectorAll<HTMLButtonElement>('[aria-controls="menu"]');
+  const menu = document.getElementById('menu')!;
+  const abierto = () => menu.classList.contains('abierto');
+  function alternar(abrir: boolean) {
+    menu.classList.toggle('abierto', abrir);
+    botones.forEach(b => b.setAttribute('aria-expanded', String(abrir)));
+    if (abrir) mostrar(false);
+  }
+  botones.forEach(b => b.addEventListener('click', () => alternar(!abierto())));
+  menu.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) alternar(false); });
+
+  /* ---------- Buscador ---------- */
+  type Item = { id: string; nombre: string; marca: string | null; presentacion: string | null; imagen: string; slug: string; categoria: string };
+  const MAXIMO = 24;
+  const formulario = document.getElementById('buscador') as HTMLFormElement;
+  const campo = document.getElementById('buscar') as HTMLInputElement;
+  const caja = document.getElementById('resultados')!;
+  const estado = document.getElementById('estado-busqueda')!;
+  const lista = document.getElementById('lista-resultados')!;
+
+  const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function mostrar(si: boolean) { caja.hidden = !si; }
+
+  let indice: Promise<{ item: Item; texto: string }[]> | null = null;
+  const cargar = () => (indice ??= fetch('/buscador.json')
+    .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((items: Item[]) => items.map(item => ({
+      item,
+      texto: normalizar([item.nombre, item.marca, item.presentacion, item.categoria].filter(Boolean).join(' ')),
+    })))
+    .catch(e => { indice = null; throw e; }));
+
+  const crear = (etiqueta: string, clase: string, texto?: string | null) => {
+    const el = document.createElement(etiqueta);
+    el.className = clase;
+    if (texto != null) el.textContent = texto;
+    return el;
+  };
+
+  function fila(p: Item) {
+    const li = crear('li', 'rounded-xl hover:bg-mist');
+    const a = crear('a', 'flex items-center gap-3 rounded-xl p-2') as HTMLAnchorElement;
+    a.href = `/categorias/${p.slug}/#producto-${p.id}`;
+    const img = crear('img', 'size-14 shrink-0 object-contain mix-blend-multiply') as HTMLImageElement;
+    img.alt = ''; img.width = img.height = 56; img.loading = 'lazy'; img.src = p.imagen;
+    const texto = crear('span', 'min-w-0 leading-snug');
+    texto.append(crear('span', 'block font-semibold', p.nombre), crear('span', 'block text-sm text-muted', [p.marca, p.presentacion, p.categoria].filter(Boolean).join(', ')));
+    a.append(img, texto);
+    li.append(a);
+    return li;
+  }
+
+  async function buscar() {
+    const consulta = campo.value.trim();
+    if (consulta.length < 2) return mostrar(false);
+    alternar(false);
+
+    let datos;
+    try { datos = await cargar(); } catch {
+      lista.replaceChildren();
+      estado.textContent = 'No pudimos cargar el buscador. Podés recorrer las categorías.';
+      return mostrar(true);
     }
+    if (campo.value.trim() !== consulta) return; // ya escribió otra cosa
+
+    const palabras = normalizar(consulta).split(/\s+/);
+    const hallados = datos.filter(d => palabras.every(p => d.texto.includes(p))).map(d => d.item);
+    lista.replaceChildren(...hallados.slice(0, MAXIMO).map(fila));
+
+    if (hallados.length === 0) {
+      const a = crear('a', 'font-semibold text-leaf underline underline-offset-4', 'Consultanos por WhatsApp') as HTMLAnchorElement;
+      a.href = whatsapp(`Hola, busco "${consulta}" sin gluten. ¿Lo trabajan?`);
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      estado.replaceChildren(`No encontramos “${consulta}” en el catálogo. `, a, '.');
+    } else {
+      estado.textContent = `${hallados.length} ${hallados.length === 1 ? 'producto' : 'productos'} para “${consulta}”` +
+        (hallados.length > MAXIMO ? `. Ves los primeros ${MAXIMO}: sumá la marca o el sabor para afinar.` : '');
+    }
+    caja.scrollTop = 0;
+    mostrar(true);
+  }
+
+  campo.addEventListener('focus', () => { cargar().catch(() => {}); if (campo.value) buscar(); });
+  campo.addEventListener('input', buscar);
+  formulario.addEventListener('submit', e => { e.preventDefault(); buscar(); });
+  formulario.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const opciones = [campo, ...lista.querySelectorAll<HTMLElement>('a')];
+    const i = opciones.indexOf(document.activeElement as HTMLInputElement);
+    if (i < 0 || caja.hidden) return;
+    e.preventDefault();
+    opciones[Math.min(opciones.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+  });
+  lista.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) mostrar(false); });
+
+  /* ---------- Cierre ---------- */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!caja.hidden) { mostrar(false); campo.focus(); mostrar(false); }
+    if (abierto()) { alternar(false); [...botones].find(b => b.offsetParent)?.focus(); }
+  });
+  document.addEventListener('click', e => {
+    const t = e.target as HTMLElement;
+    if (!t.closest('#buscador')) mostrar(false);
+    if (!t.closest('header, [aria-controls="menu"]')) alternar(false);
   });
 </script>

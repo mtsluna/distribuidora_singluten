@@ -1,0 +1,127 @@
+{
+  "galletas": {
+    "id": "cmhhz8hga00kctl0ciph6j8q3",
+    "ancho": 440,
+    "alto": 464
+  },
+  "fideos-y-pastas": {
+    "id": "cmhhz85oe00dctl0ci2txhtfq",
+    "ancho": 290,
+    "alto": 480
+  },
+  "snacks": {
+    "id": "cmhhz82wj00botl0cvbn95x10",
+    "ancho": 353,
+    "alto": 480
+  },
+  "harinas-y-premezclas": {
+    "id": "cmhhz8dp300i0tl0cuobso3uu",
+    "ancho": 342,
+    "alto": 480
+  },
+  "alfajores": {
+    "id": "cmqwzv71n0035ru0doo8kkion",
+    "ancho": 384,
+    "alto": 480
+  },
+  "condimentos": {
+    "id": null,
+    "ancho": 439,
+    "alto": 480
+  },
+  "barras-de-cereal-proteicas": {
+    "id": "cmhhz80ty00agtl0c8ibojqgv",
+    "ancho": 440,
+    "alto": 183
+  },
+  "chocolates": {
+    "id": "cmhhz8a7k00fwtl0cmuhfoc3a",
+    "ancho": 349,
+    "alto": 480
+  },
+  "tostadas": {
+    "id": "cmhhz80as00a4tl0cxc1v3sro",
+    "ancho": 412,
+    "alto": 480
+  },
+  "budines": {
+    "id": "cmhhz8g0a00jgtl0cw01mh9rz",
+    "ancho": 406,
+    "alto": 164
+  },
+  "palmeritas-grisines-y-rosquitas": {
+    "id": "cmmw9w5i9009joy0dxkeciqvr",
+    "ancho": 335,
+    "alto": 371
+  },
+  "dulces-y-mermeladas": {
+    "id": "cmhhz84ek00cktl0c1cpze5mb",
+    "ancho": 229,
+    "alto": 480
+  },
+  "panes-bio": {
+    "id": "cmmbarmep00eyl30c37p7a0dq",
+    "ancho": 351,
+    "alto": 480
+  },
+  "rebozador": {
+    "id": "cmml19dm100tzl30c7xbcr220",
+    "ancho": 284,
+    "alto": 425
+  },
+  "cervezas": {
+    "id": "cmhhz8v3e00sstl0c1fzbj6nz",
+    "ancho": 196,
+    "alto": 480
+  },
+  "membrillos": {
+    "id": "cmhhz84ya00cwtl0cxzlwhhaf",
+    "ancho": 440,
+    "alto": 217
+  },
+  "pan-rallado": {
+    "id": "cmhhz9ayg0138tl0cfye0tzj6",
+    "ancho": 387,
+    "alto": 480
+  },
+  "avenas": {
+    "id": "cmhhz903p00w8tl0coyshitvc",
+    "ancho": 365,
+    "alto": 480
+  },
+  "tapas-de-alfajor": {
+    "id": "cmm178h9e006il30cawd7jwbq",
+    "ancho": 440,
+    "alto": 161
+  },
+  "leches": {
+    "id": "cmsdzp7eo0117ru0dv94ja77h",
+    "ancho": 161,
+    "alto": 443
+  },
+  "vainillas-y-masas-secas": {
+    "id": "cmp1vtudj003opj0dzzymieqr",
+    "ancho": 440,
+    "alto": 291
+  },
+  "granolas": {
+    "id": "cmhhz8uib00sctl0c7o4quxgo",
+    "ancho": 179,
+    "alto": 230
+  },
+  "pochoclos": {
+    "id": "cmhhz940t00yotl0cdfl6d2cr",
+    "ancho": 440,
+    "alto": 430
+  },
+  "tortillas": {
+    "id": "cmqgtiw2v00l7mr0dulmjlx06",
+    "ancho": 382,
+    "alto": 480
+  },
+  "hojuelas-almohadillas": {
+    "id": "19df0cf1-cf53-471d-b2f7-860ae85b1c3d",
+    "ancho": 392,
+    "alto": 480
+  }
+}

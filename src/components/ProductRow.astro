@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import ProductCard from './ProductCard.astro';
+import { categories } from '../data/categories.ts';
+
+interface Props {
+  slug: string;
+  cantidad?: number;
+  /** Fila dentro de una bandeja: el título lo pone el banner que va en el slot. */
+  bandeja?: boolean;
+}
+const { slug, cantidad = 12, bandeja = false } = Astro.props;
+const cat = categories.find(c => c.slug === slug);
+---
+
+{cat && (
+  <div class:list={['fila-productos', bandeja && 'bandeja']}>
+    {bandeja ? <slot /> : (
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="titulo">{cat.name}</h2>
+        <a href={`/categorias/${cat.slug}/`} class="whitespace-nowrap py-2.5 font-semibold text-leaf underline-offset-4 hover:underline">
+          Ver los {cat.count}<span class="sr-only"> productos de {cat.name.toLowerCase()}</span>
+        </a>
+      </div>
+    )}
+    <div class:list={['relative', bandeja ? 'mt-2.5' : 'mt-3']}>
+      <ul class="carril">
+        {cat.productos.slice(0, cantidad).map(p => (
+          <li><ProductCard producto={p} href={`/categorias/${cat.slug}/#producto-${p.id}`} /></li>
+        ))}
+      </ul>
+      <button type="button" class="flecha left-2" data-mover="-1" aria-label={`Anteriores en ${cat.name}`} hidden><Icon nombre="flecha-izquierda" /></button>
+      <button type="button" class="flecha right-2" data-mover="1" aria-label={`Siguientes en ${cat.name}`}><Icon nombre="flecha-derecha" /></button>
+    </div>
+  </div>
+)}
+
+<style>
+  .carril {
+    --hueco: 0.75rem;
+    --entran: 1.75;
+    display: flex;
+    gap: var(--hueco);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    border-radius: var(--radius-tile);
+  }
+  .carril::-webkit-scrollbar { display: none; }
+  .carril > li { flex: 0 0 calc((100% - (var(--entran) - 1) * var(--hueco)) / var(--entran)); display: flex; min-width: 0; scroll-snap-align: start; }
+  @media (width >= 40rem) { .carril { --entran: 3; } }
+  @media (width >= 64rem) { .carril { --entran: 4; --hueco: 1rem; } }
+  @media (width >= 80rem) { .carril { --entran: 5; } }
+  @media (width >= 96rem) { .carril { --entran: 6; } }
+
+  .flecha {
+    position: absolute;
+    top: 42%;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--color-line), 0 4px 12px rgb(23 34 29 / 0.2);
+    transition: background-color 150ms, color 150ms;
+  }
+  .flecha:hover { background: var(--color-leaf); color: #fff; }
+  @media (width >= 64rem) { .flecha:not([hidden]) { display: grid; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.fila-productos').forEach(fila => {
+    const carril = fila.querySelector<HTMLElement>('.carril')!;
+    const [atras, adelante] = fila.querySelectorAll<HTMLButtonElement>('[data-mover]');
+    const actualizar = () => {
+      const inicio = carril.scrollLeft < 8;
+      const fin = carril.scrollLeft > carril.scrollWidth - carril.clientWidth - 8;
+      // Si la flecha con foco va a desaparecer, el foco pasa a la otra
+      if (fin && document.activeElement === adelante) { atras.hidden = false; atras.focus(); }
+      if (inicio && document.activeElement === atras) { adelante.hidden = false; adelante.focus(); }
+      atras.hidden = inicio;
+      adelante.hidden = fin;
+    };
+    [atras, adelante].forEach(f => f.addEventListener('click', () => {
+      const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      carril.scrollBy({ left: Number(f.dataset.mover) * carril.clientWidth * 0.8, behavior: suave ? 'smooth' : 'auto' });
+    }));
+    carril.addEventListener('scroll', actualizar, { passive: true });
+    actualizar();
+  });
+</script>

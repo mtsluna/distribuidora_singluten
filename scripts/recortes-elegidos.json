@@ -1,0 +1,78 @@
+{
+  "galletas": {
+    "producto": "cmhhz8hga00kctl0ciph6j8q3"
+  },
+  "fideos-y-pastas": {
+    "producto": "cmhhz85oe00dctl0ci2txhtfq"
+  },
+  "snacks": {
+    "producto": "cmhhz82wj00botl0cvbn95x10"
+  },
+  "harinas-y-premezclas": {
+    "producto": "cmhhz8dp300i0tl0cuobso3uu",
+    "envaseBlanco": true
+  },
+  "alfajores": {
+    "producto": "cmqwzv71n0035ru0doo8kkion"
+  },
+  "condimentos": {
+    "producto": "scripts/fuentes/condimentos.webp"
+  },
+  "barras-de-cereal-proteicas": {
+    "producto": "cmhhz80ty00agtl0c8ibojqgv"
+  },
+  "chocolates": {
+    "producto": "cmhhz8a7k00fwtl0cmuhfoc3a"
+  },
+  "tostadas": {
+    "producto": "cmhhz80as00a4tl0cxc1v3sro",
+    "envaseBlanco": true
+  },
+  "budines": {
+    "producto": "cmhhz8g0a00jgtl0cw01mh9rz"
+  },
+  "palmeritas-grisines-y-rosquitas": {
+    "producto": "cmmw9w5i9009joy0dxkeciqvr"
+  },
+  "dulces-y-mermeladas": {
+    "producto": "cmhhz84ek00cktl0c1cpze5mb"
+  },
+  "panes-bio": {
+    "producto": "cmmbarmep00eyl30c37p7a0dq"
+  },
+  "rebozador": {
+    "producto": "cmml19dm100tzl30c7xbcr220",
+    "envaseBlanco": true
+  },
+  "membrillos": {
+    "producto": "cmhhz84ya00cwtl0cxzlwhhaf"
+  },
+  "pan-rallado": {
+    "producto": "cmhhz9ayg0138tl0cfye0tzj6",
+    "envaseBlanco": true
+  },
+  "avenas": {
+    "producto": "cmhhz903p00w8tl0coyshitvc"
+  },
+  "tapas-de-alfajor": {
+    "producto": "cmm178h9e006il30cawd7jwbq"
+  },
+  "leches": {
+    "producto": "cmsdzp7eo0117ru0dv94ja77h"
+  },
+  "vainillas-y-masas-secas": {
+    "producto": "cmp1vtudj003opj0dzzymieqr"
+  },
+  "granolas": {
+    "producto": "cmhhz8uib00sctl0c7o4quxgo",
+    "envaseBlanco": true
+  },
+  "tortillas": {
+    "producto": "cmqgtiw2v00l7mr0dulmjlx06",
+    "envaseBlanco": true
+  },
+  "hojuelas-almohadillas": {
+    "producto": "19df0cf1-cf53-471d-b2f7-860ae85b1c3d",
+    "envaseBlanco": true
+  }
+}

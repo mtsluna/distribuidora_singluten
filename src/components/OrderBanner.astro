@@ -1,0 +1,98 @@
+---
+/**
+ * Banner de la página privada de pedidos, con sus capturas en una computadora y un teléfono.
+ * La dirección es privada: no va en el sitio, el acceso se pide por WhatsApp.
+ * Si se renuevan las capturas, sacarlas sin precios ni datos de clientes.
+ */
+import Icon from './Icon.astro';
+import { whatsapp } from '../lib/contacto.ts';
+---
+
+<section id="pedidos" class="contenedor pt-6 lg:pt-10">
+  <div class="pedidos">
+    <div class="texto">
+      <h2 class="cartel">
+        ¿Ya sos cliente?<br/>
+        <span class="text-leaf">Hacé tus pedidos online</span>
+      </h2>
+      <p class="lectura mt-4 max-w-[42ch] text-muted">
+        Entrá a la página exclusiva para clientes y armá el pedido de tu comercio desde el celular o la computadora.
+      </p>
+      <a href={whatsapp('Hola, soy cliente y quiero ingresar a la página de pedidos.')} target="_blank" rel="noopener noreferrer" class="boton boton-verde mt-6">Pedí tu acceso</a>
+
+      <div class="alta">
+        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-leaf"><Icon nombre="whatsapp" tam={22} /></span>
+        <p>
+          <strong class="font-semibold">¿Todavía no comprás con nosotros?</strong>
+          <a href="#contacto" class="inline-block font-semibold text-leaf underline underline-offset-4">Solicitá precios mayoristas</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="equipos">
+      <div class="escena">
+        <div class="computadora">
+          <div class="monitor">
+            <img src="/images/pedidos-computadora.webp" alt="Página de pedidos para clientes de Distribuidora Sin Gluten en una computadora" width="1280" height="800" loading="lazy" decoding="async" />
+          </div>
+          <div class="base"></div>
+        </div>
+        <div class="telefono">
+          <div class="pantalla">
+            <img src="/images/pedidos.webp" alt="Página de pedidos para clientes de Distribuidora Sin Gluten en un celular" width="640" height="1124" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pedidos {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-tile);
+    background: radial-gradient(60% 90% at 0% 100%, #fff, transparent), var(--color-mist);
+  }
+  .texto { padding: 1.75rem 1.25rem; }
+  .alta { display: flex; align-items: center; gap: 0.875rem; max-width: 28rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+
+  /* Los equipos se dibujan en em: 1em es el 1 % del ancho disponible, así todo se achica parejo */
+  .equipos { align-self: end; min-width: 0; container-type: inline-size; }
+  .escena { position: relative; width: 100em; height: 56em; margin-inline: auto; font-size: min(1cqw, 9px); }
+
+  .computadora { position: absolute; left: 1em; bottom: 3.5em; width: 86em; filter: drop-shadow(0 2.5em 2em rgb(23 34 29 / 0.22)); }
+  .monitor { width: 76em; margin-inline: auto; padding: 1.3em 1.3em 1.5em; border-radius: 2em 2em 0 0; background: #101613; box-shadow: inset 0 0 0 1px #3a423e; }
+  .monitor img { display: block; width: 100%; height: auto; border-radius: 0.6em; }
+  .base { position: relative; height: 1.9em; border-radius: 0.3em 0.3em 1.6em 1.6em; background: linear-gradient(#dfe3e0, #a9b1ac); }
+  .base::before { content: ''; position: absolute; top: 0; left: 50%; width: 12em; height: 0.8em; border-radius: 0 0 0.8em 0.8em; background: #98a19b; transform: translateX(-50%); }
+
+  /* El teléfono va adelante, sale desde abajo y el borde del banner lo corta */
+  .telefono {
+    position: absolute;
+    right: 2em;
+    bottom: 0;
+    width: 24em;
+    height: 42em;
+    padding: 0.9em 0.9em 0;
+    border-radius: 3.8em 3.8em 0 0;
+    background: #101613;
+    box-shadow: 0 0 0 1px #3a423e, 0 1em 4em rgb(23 34 29 / 0.4);
+  }
+  .pantalla { position: relative; height: 100%; padding-top: 3.4em; overflow: hidden; border-radius: 2.9em 2.9em 0 0; background: #fff; }
+  .pantalla::before { content: ''; position: absolute; top: 0.9em; left: 50%; width: 7em; height: 1.8em; border-radius: 999px; background: #101613; transform: translateX(-50%); }
+  .pantalla > img { display: block; width: 100%; height: auto; }
+
+  /* En el celular va sólo el teléfono, a un tamaño que se pueda leer */
+  @media (width < 40rem) {
+    .escena { width: auto; height: auto; font-size: 0.667rem; }
+    .computadora { display: none; }
+    .telefono { position: static; margin-inline: auto; }
+  }
+
+  @media (width >= 64rem) {
+    .pedidos { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); min-height: 31rem; }
+    .texto { align-self: center; padding: 2.5rem 0 2.5rem 2.5rem; }
+  }
+</style>

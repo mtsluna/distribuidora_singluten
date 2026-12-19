@@ -1,69 +1,71 @@
 ---
 import { categories, totalProductos } from '../data/categories.ts';
+
+const marcas = new Set(categories.flatMap(c => c.productos.map(p => p.marca)).filter(Boolean)).size;
+const cifras = [
+  [String(totalProductos), 'productos'],
+  [String(categories.length), 'categorías'],
+  [String(marcas), 'marcas'],
+  ['3', 'provincias'],
+];
+
+const valores = [
+  { title: "Distribución regional", desc: "Cobertura directa en Mendoza, San Juan y San Luis." },
+  { title: "Solo mayorista", desc: "Precios competitivos para comercios, dietéticas, almacenes y gastronomía." },
+  { title: "Garantía de calidad", desc: "Todos nuestros productos están aprobados por ANMAT y libres de gluten." },
+];
 ---
 
-<section id="nosotros" class="py-20 lg:py-28 bg-white relative overflow-hidden">
-  <div class="absolute top-0 left-0 w-72 h-72 bg-[#2D6A4F]/5 rounded-full -translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-  <div class="absolute bottom-0 right-0 w-56 h-56 bg-[#D4A574]/8 rounded-full translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto">
+<section id="nosotros" class="contenedor pb-10 lg:pb-14">
+  <div class="grid gap-7 lg:grid-cols-[5fr_7fr] lg:gap-10 2xl:grid-cols-2">
+    <div class="foto"><img src="/images/fotos/deposito.webp" alt="" width="900" height="675" loading="lazy" decoding="async" /></div>
 
-      <!-- Content -->
-      <div>
-        <span class="inline-block text-[#2D6A4F] text-sm font-semibold tracking-widest uppercase mb-4">
-          Quiénes somos
-        </span>
-
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1C1C1C] leading-tight mb-6">
-          Distribuidora Sin Gluten:<br/>
-          <span class="text-[#2D6A4F]">10 años distribuyendo sin gluten en Cuyo</span>
-        </h2>
-
-        <p class="text-lg text-gray-600 leading-relaxed mb-6">
+    <div class="lg:py-2">
+      <h2 class="cartel">
+        Distribuidora Sin Gluten:<br/>
+        <span class="text-leaf">10 años distribuyendo sin gluten en Cuyo</span>
+      </h2>
+      <div class="lectura mt-5 max-w-[76ch] space-y-4">
+        <p>
           En 2015, comenzamos distribuyendo productos sin gluten a dietéticas de
           Mendoza con unas pocas marcas. Hoy, más de diez años después, nuestra red abastece a
-          cientos de comercios en Mendoza, San Juan y San Luis con <strong class="text-[#1C1C1C]">{totalProductos} productos en {categories.length} categorías</strong>,
+          cientos de comercios en Mendoza, San Juan y San Luis con <strong class="font-semibold">{totalProductos} productos en {categories.length} categorías</strong>,
           todos certificados por ANMAT.
         </p>
-
-        <p class="text-base text-gray-600 leading-relaxed mb-8">
-          Trabajamos exclusivamente con productos <strong class="text-[#1C1C1C]">certificados por ANMAT</strong>
+        <p>
+          Trabajamos exclusivamente con productos <strong class="font-semibold">certificados por ANMAT</strong>
           como libres de gluten, garantizando que cada artículo cumpla con los estándares de
           seguridad alimentaria requeridos por celíacos y personas con intolerancia al gluten.
           Porque en Cuyo, el distribuidor sin gluten somos nosotros.
         </p>
-
-        <!-- Value propositions -->
-        <div class="space-y-4 mb-8">
-          {[
-            { title: "Distribución regional", desc: "Cobertura directa en Mendoza, San Juan y San Luis." },
-            { title: "Solo mayorista", desc: "Precios competitivos para comercios, dietéticas, almacenes y gastronomía." },
-            { title: "Garantía de calidad", desc: "Todos nuestros productos están aprobados por ANMAT y libres de gluten." },
-          ].map((item) => (
-            <div class="flex items-start gap-3">
-              <div class="w-5 h-5 rounded-full bg-[#2D6A4F] flex items-center justify-center flex-shrink-0 mt-0.5">
-                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="white" viewBox="0 0 16 16">
-                  <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
-                </svg>
-              </div>
-              <div>
-                <span class="font-semibold text-[#1C1C1C]">{item.title}: </span>
-                <span class="text-gray-600">{item.desc}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <a
-          href="#contacto"
-          class="inline-flex items-center gap-2 bg-[#2D6A4F] hover:bg-[#245840] text-white font-semibold px-7 py-3.5 rounded-full transition-all duration-300 hover:scale-105"
-        >
-          Solicitá precios mayoristas
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-            <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
-          </svg>
-        </a>
       </div>
+      <a href="#contacto" class="boton boton-verde mt-6">Solicitá precios mayoristas</a>
+
+      <dl class="cifras">
+        {cifras.map(([valor, nombre]) => (
+          <div><dt>{nombre}</dt><dd>{valor}</dd></div>
+        ))}
+      </dl>
     </div>
   </div>
+
+  <ul class="mt-9 grid gap-5 border-t border-line pt-7 sm:grid-cols-3 sm:gap-8">
+    {valores.map((item) => (
+      <li>
+        <span class="block text-lg font-semibold">{item.title}<span class="sr-only">: </span></span>
+        <span class="lectura mt-1 block text-muted">{item.desc}</span>
+      </li>
+    ))}
+  </ul>
 </section>
+
+<style>
+  .foto { overflow: hidden; border-radius: var(--radius-tile); }
+  .foto img { display: block; width: 100%; height: 16rem; object-fit: cover; }
+  .cifras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 2rem; }
+  .cifras div { display: flex; flex-direction: column-reverse; }
+  .cifras dd { font-size: 3rem; font-weight: 700; font-stretch: 62%; line-height: 1; color: var(--color-leaf); }
+  .cifras dt { color: var(--color-muted); }
+  @media (width >= 40rem) { .cifras { grid-template-columns: repeat(4, 1fr); } }
+  @media (width >= 64rem) { .foto { position: relative; } .foto img { position: absolute; inset: 0; height: 100%; } }
+</style>

@@ -1,23 +1,22 @@
-import { products, categoryImages, type Product } from './products';
+import { ordenCategorias, products, type Product } from './products';
 
 export type { Product };
 
 export interface Category {
   slug: string;
   name: string;
-  /** Imagen de portada de la categoría. */
-  imageUrl: string;
   /** Cantidad de productos, derivada del catálogo. */
   count: number;
+  /** Según la ponderación de cada producto en la tienda. */
   productos: Product[];
 }
 
 /**
- * Mapeo entre la taxonomía del backoffice y las URLs del sitio.
+ * Mapeo entre la taxonomía de la tienda y las URLs del sitio.
  *
  * `slug` y `name` son la parte estable: los slugs ya están indexados por Google
- * y los títulos vienen posicionando, así que NO deben cambiar aunque el
- * backoffice renombre una categoría. Cuando eso pasa, se actualiza sólo
+ * y los títulos vienen posicionando, así que NO deben cambiar aunque la
+ * tienda renombre una categoría. Cuando eso pasa, se actualiza sólo
  * `csvCategoria`, que es la clave de join con products.ts.
  */
 const registro: { slug: string; name: string; csvCategoria: string }[] = [
@@ -41,6 +40,7 @@ const registro: { slug: string; name: string; csvCategoria: string }[] = [
   { slug: "panes-bio",                       name: "Panes Bio",                        csvCategoria: "Panes Bio / Nutrisa" },
   { slug: "tapas-de-alfajor",                name: "Tapas de Alfajor",                 csvCategoria: "Tapas de Alfajor" },
   { slug: "granolas",                        name: "Granolas",                         csvCategoria: "Granolas" },
+  { slug: "hojuelas-almohadillas",           name: "Hojuelas y Almohadillas",          csvCategoria: "Hojuelas / Almohadillas" },
   { slug: "leches",                          name: "Leches",                           csvCategoria: "Leches" },
   { slug: "pochoclos",                       name: "Pochoclos",                        csvCategoria: "Pochoclos" },
   { slug: "vainillas-y-masas-secas",         name: "Vainillas y Masas Secas",          csvCategoria: "Vainillas y masas secas" },
@@ -54,20 +54,32 @@ for (const p of products) {
   else porCategoria.set(p.categoria, [p]);
 }
 
-/** Categorías con su catálogo, ordenadas de mayor a menor cantidad de productos. */
-export const categories: Category[] = registro
+/** Posición de la categoría en la tienda; si no está, va al final. */
+const posicion = (csvCategoria: string) => {
+  const i = ordenCategorias.indexOf(csvCategoria);
+  return i < 0 ? Infinity : i;
+};
+
+const todas: Category[] = registro
+  .toSorted((a, b) => posicion(a.csvCategoria) - posicion(b.csvCategoria) || 0)
   .map(({ slug, name, csvCategoria }) => {
     const productos = porCategoria.get(csvCategoria) ?? [];
     return {
       slug,
       name,
-      imageUrl: categoryImages[csvCategoria] ?? productos[0]?.imagen ?? "",
       count: productos.length,
       productos,
     };
-  })
-  .filter(c => c.count > 0)
-  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+  });
+
+/** Categorías con su catálogo, ordenadas según su ponderación en la tienda. */
+export const categories = todas.filter(c => c.count > 0);
+
+/**
+ * Categorías que hoy no tienen productos. No aparecen en el menú, en la grilla ni en
+ * los totales, pero su página se sigue publicando con un aviso: ya está indexada.
+ */
+export const categoriasSinProductos = todas.filter(c => c.count === 0);
 
 /** Total de productos del catálogo. */
 export const totalProductos = categories.reduce((n, c) => n + c.count, 0);
@@ -93,11 +105,6 @@ export function nombreCompleto(p: Product): string {
   return [p.nombre, p.presentacion].filter(Boolean).join(' ');
 }
 
-/** Categorías sin productos en el último export, para no publicar páginas vacías. */
-export const categoriasVacias = registro
-  .filter(r => (porCategoria.get(r.csvCategoria) ?? []).length === 0)
-  .map(r => r.slug);
-
-/** Categorías del backoffice que todavía no tienen slug en el sitio. */
+/** Categorías de la tienda que todavía no tienen slug en el sitio. */
 export const categoriasSinMapear = [...porCategoria.keys()]
   .filter(c => !registro.some(r => r.csvCategoria === c));

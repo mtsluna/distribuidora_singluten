@@ -2,9 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
 import { getCollection } from 'astro:content';
-import { categories, textoAlternativo, nombreCompleto } from '../../data/categories.ts';
+import { categories, categoriasSinProductos, nombreCompleto } from '../../data/categories.ts';
 import type { Category } from '../../data/categories.ts';
+import { recorteDe } from '../../data/recortes.ts';
+import { whatsapp } from '../../lib/contacto.ts';
 
 const SITE_URL = "https://www.distribuidorasingluten.com.ar";
 
@@ -24,7 +29,7 @@ export async function getStaticPaths() {
   const entradas = await getCollection('categorias');
   const porSlug = new Map(entradas.map(e => [e.id, e.data]));
 
-  return categories.map(cat => ({
+  return [...categories, ...categoriasSinProductos].map(cat => ({
     params: { slug: cat.slug },
     props: { cat, contenido: porSlug.get(cat.slug) ?? null },
   }));
@@ -52,15 +57,27 @@ const relacionadas = (contenido?.relacionadas ?? [])
   .filter((c): c is Category => Boolean(c));
 
 /** El resto del catálogo, para que ninguna categoría quede sin salida. */
-const restoDelCatalogo = categories.filter(
+const restoDelCatalogo = [...categories, ...categoriasSinProductos].filter(
   c => c.slug !== cat.slug && !relacionadas.some(r => r.slug === c.slug)
 );
 
-const title = `${cat.name} Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo`;
-const description = `Distribuidora mayorista de ${cat.name.toLowerCase()} sin gluten en Mendoza, San Juan y San Luis. ${cat.count} productos certificados por ANMAT. Solo venta a comercios.`;
-const image = cat.productos[0]?.imagen ?? cat.imageUrl;
+const vacia = cat.count === 0;
+const nombre = cat.name.toLowerCase();
 
-const whatsappHref = `https://wa.me/5492615080439?text=Hola%2C%20quiero%20consultar%20precios%20mayoristas%20de%20${encodeURIComponent(cat.name)}%20sin%20gluten.`;
+const title = `${cat.name} Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo`;
+const description = `Distribuidora mayorista de ${nombre} sin gluten en Mendoza, San Juan y San Luis. ${vacia ? 'Consultá disponibilidad por WhatsApp' : `${cat.count} productos certificados por ANMAT`}. Solo venta a comercios.`;
+const image = vacia ? undefined : SITE_URL + cat.productos[0].imagen;
+
+const mensaje = `Hola, quiero consultar ${vacia ? 'la disponibilidad' : 'precios mayoristas'} de ${cat.name} sin gluten.`;
+const whatsappHref = whatsapp(mensaje);
+
+const foto = recorteDe(cat.slug);
+
+/** Marcas presentes en las cards, para filtrar. Con una sola no hay nada que elegir. */
+const marcasFiltro = [...new Set(cat.productos.map(p => p.marca).filter(Boolean) as string[])]
+  .map(nombre => ({ nombre, cantidad: cat.productos.filter(p => p.marca === nombre).length }))
+  .sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre, 'es'));
+const conFiltro = marcasFiltro.length > 1 && cat.count >= 8;
 
 const schema = {
   "@context": "https://schema.org",
@@ -73,7 +90,7 @@ const schema = {
         { "@type": "ListItem", "position": 3, "name": cat.name }
       ]
     },
-    {
+    ...(vacia ? [] : [{
       // Sólo se afirma lo que está visible en el HTML: nombre, marca y
       // presentación salen de la misma etiqueta que se renderiza en la card.
       // Los ítems no se tipan como `Product`: Google exige `offers`, `review`
@@ -89,10 +106,10 @@ const schema = {
         "@type": "ListItem",
         "position": i + 1,
         "name": nombreCompleto(p),
-        "image": p.imagen,
+        "image": SITE_URL + p.imagen,
         "url": `${SITE_URL}/categorias/${cat.slug}/#producto-${p.id}`
       }))
-    }
+    }])
   ]
 };
 ---
@@ -100,166 +117,144 @@ const schema = {
 <Layout title={title} description={description} image={image}>
   <Header />
 
-  <main class="pt-16 lg:pt-20">
-    <!-- Breadcrumb -->
-    <div class="bg-[#FAFAF8] border-b border-gray-100">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-        <nav class="flex items-center gap-2 text-sm text-gray-500">
-          <a href="/" class="hover:text-[#2D6A4F] transition-colors">Inicio</a>
-          <span>›</span>
-          <a href="/#categorias" class="hover:text-[#2D6A4F] transition-colors">Catálogo</a>
-          <span>›</span>
-          <span class="text-[#1C1C1C] font-medium">{cat.name}</span>
-        </nav>
+  <main id="contenido">
+    <!-- Encabezado -->
+    <section id="inicio" class="contenedor">
+      <nav aria-label="Migas de pan" class="py-3 text-[0.9375rem] lg:py-4">
+        <ol class="flex flex-wrap items-center gap-x-2">
+          <li><a href="/" class="inline-block py-1 underline-offset-4 hover:underline">Inicio</a></li>
+          <li aria-hidden="true">›</li>
+          <li><a href="/#categorias" class="inline-block py-1 underline-offset-4 hover:underline">Catálogo</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page" class="font-semibold">{cat.name}</li>
+        </ol>
+      </nav>
+
+      <div class="flex items-center gap-4 border-b border-line pb-5 sm:justify-center sm:gap-6">
+        {foto && <img src={foto.src} alt="" width={foto.ancho} height={foto.alto} class="h-20 w-16 shrink-0 object-contain sm:h-24 sm:w-24" />}
+        <h1 class="cartel !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">
+          {cat.name}<br/>
+          <span class="text-[0.62em] text-leaf">sin gluten al por mayor</span>
+        </h1>
       </div>
-    </div>
 
-    <!-- Hero de categoría -->
-    <section class="py-16 lg:py-20 bg-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <span class="inline-block text-[#2D6A4F] text-sm font-semibold tracking-widest uppercase mb-4">
-            Distribución mayorista
-          </span>
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#1C1C1C] leading-tight mb-4">
-            {cat.name}<br/>
-            <span class="text-[#2D6A4F]">sin gluten al por mayor</span>
-          </h1>
-          <p class="text-lg text-gray-600 mb-3">
-            <strong class="text-[#1C1C1C]">{cat.count} productos certificados por ANMAT</strong> · Distribución directa en Mendoza, San Juan y San Luis.
-          </p>
-          <p class="text-base text-gray-500 mb-8">
-            Todos nuestros {cat.name.toLowerCase()} sin gluten cuentan con certificación oficial de ANMAT (Administración Nacional de Medicamentos, Alimentos y Tecnología Médica) y son aptos para celíacos y personas con intolerancia al gluten.
-          </p>
-
-          <!-- Badges -->
-          <div class="flex flex-wrap gap-3 mb-8">
-            <span class="inline-flex items-center gap-1.5 text-sm font-medium text-[#2D6A4F] bg-[#2D6A4F]/10 px-4 py-2 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]"></span>
-              {cat.count} productos disponibles
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-sm font-medium text-[#2D6A4F] bg-[#2D6A4F]/10 px-4 py-2 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]"></span>
-              Certificado ANMAT
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-sm font-medium text-[#2D6A4F] bg-[#2D6A4F]/10 px-4 py-2 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#2D6A4F]"></span>
-              Solo mayorista
-            </span>
-          </div>
-
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#1da851] text-white font-semibold px-8 py-4 rounded-full transition-all duration-300 hover:scale-105 shadow-md text-base"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-              <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326z"/>
-            </svg>
-            Consultar precios de {cat.name}
+      <div class="grid gap-5 rounded-[12px] bg-cream mt-4 p-4 sm:p-6 lg:mt-5 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:px-8">
+        <div class="max-w-[100ch]">
+          {vacia ? (
+            <p class="lectura">
+              <strong class="font-semibold">Por el momento no tenemos {nombre} en el catálogo.</strong> Escribinos por WhatsApp y te contamos qué hay disponible.
+            </p>
+          ) : (
+            <p class="lectura">
+              <strong class="font-semibold">{cat.count} productos certificados por ANMAT</strong> · Distribución directa en Mendoza, San Juan y San Luis.
+            </p>
+          )}
+          {!vacia && (
+            <p class="lectura mt-2 text-muted">
+              Todos nuestros {cat.name.toLowerCase()} sin gluten cuentan con certificación oficial de ANMAT (Administración Nacional de Medicamentos, Alimentos y Tecnología Médica) y son aptos para celíacos y personas con intolerancia al gluten.
+            </p>
+          )}
+        </div>
+        <div>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="boton boton-verde w-full !px-3 sm:w-auto sm:!px-6">
+            <Icon nombre="whatsapp" tam={18} />
+            Consultar {vacia ? 'disponibilidad' : 'precios'} de {cat.name}
           </a>
+          <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] font-medium lg:flex-col">
+            {[!vacia && `${cat.count} productos disponibles`, 'Certificado ANMAT', 'Solo mayorista'].filter(Boolean).map(t => (
+              <li class="flex items-center gap-1.5"><Icon nombre="check" tam={18} class="text-leaf" />{t}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- Imágenes de productos -->
+    <!-- Productos -->
     {cat.productos.length > 0 && (
-      <section class="py-12 bg-[#FAFAF8]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 class="text-xl font-semibold text-[#1C1C1C] mb-6">
-            {cat.count} {cat.name.toLowerCase()} sin gluten en nuestro catálogo
-          </h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {cat.productos.map((p, i) => (
-              <figure
-                id={`producto-${p.id}`}
-                class="flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow"
-              >
-                <div class="aspect-square overflow-hidden">
-                  <img
-                    src={p.imagen}
-                    alt={textoAlternativo(p)}
-                    width="400"
-                    height="400"
-                    class="w-full h-full object-contain p-4"
-                    loading={i < EAGER_IMAGES ? "eager" : "lazy"}
-                    fetchpriority={i === 0 ? "high" : "auto"}
-                    decoding={i < EAGER_IMAGES ? "sync" : "async"}
-                  />
-                </div>
-                <figcaption class="px-3 pb-3.5 pt-2.5 border-t border-gray-50">
-                  {p.marca && (
-                    <span class="block text-sm font-semibold text-[#2D6A4F] leading-snug">{p.marca}</span>
-                  )}
-                  <span class="block text-sm text-[#1C1C1C] leading-snug">{p.nombre}</span>
-                  {p.presentacion && (
-                    <span class="block text-xs text-gray-400 mt-1">{p.presentacion}</span>
-                  )}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
+      <section class="contenedor pb-10 pt-7 lg:pb-14 lg:pt-9">
+        <h2 class="titulo">
+          {cat.count} {cat.name.toLowerCase()} sin gluten en nuestro catálogo
+        </h2>
+
+        {conFiltro && (
+          <>
+            <div id="filtros" class="mt-5 flex gap-2 lg:flex-wrap" role="group" aria-label="Filtrar por marca">
+              <button type="button" class="filtro" data-marca="" aria-pressed="true">Todas las marcas</button>
+              {marcasFiltro.map(m => (
+                <button type="button" class="filtro" data-marca={m.nombre} aria-pressed="false">
+                  {m.nombre} <span class="pl-1.5 font-normal opacity-80">{m.cantidad}</span>
+                </button>
+              ))}
+            </div>
+            <p id="estado-filtro" class="sr-only" role="status"></p>
+          </>
+        )}
+
+        <div id="productos" class="mt-5 grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5 2xl:grid-cols-6">
+          {cat.productos.map((p, i) => (
+            <ProductCard
+              producto={p}
+              id={`producto-${p.id}`}
+              prioridad={i === 0 ? 'alta' : i < EAGER_IMAGES ? 'visible' : 'diferida'}
+            />
+          ))}
         </div>
       </section>
     )}
 
     <!-- Contenido propio de la categoría -->
     {contenido && (
-      <section class="py-14 lg:py-16 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="max-w-3xl">
-            {parrafos(contenido.intro).map(p => (
-              <p class="text-lg text-gray-600 leading-relaxed mb-4">{p}</p>
-            ))}
-
+      <section class:list={['pb-8 lg:pb-12', vacia && 'pt-8 lg:pt-10']}>
+        <div class="contenedor">
+          <div class="lg:columns-2 lg:gap-16">
+            <div class="max-w-[68ch] break-inside-avoid pb-3">
+              {parrafos(contenido.intro).map(p => (
+                <p class="mb-4 font-serif text-lg leading-relaxed lg:text-xl">{p}</p>
+              ))}
+            </div>
             {marcas.length > 0 && (
-              <div class="mt-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-[#1C1C1C] mb-4">
-                  Marcas de {cat.name.toLowerCase()} sin gluten que distribuimos
-                </h2>
-                <p class="text-base text-gray-600 leading-relaxed mb-4">
-                  {marcas.length === 1
-                    ? `Por ahora trabajamos una sola marca en esta categoría, certificada por ANMAT`
-                    : `Trabajamos ${marcas.length} marcas en esta categoría, todas certificadas por ANMAT`}
-                  {' '}y con entrega directa en Mendoza, San Juan y San Luis.
-                </p>
-                <ul class="flex flex-wrap gap-2">
-                  {marcas.map(m => (
-                    <li class="text-sm font-medium text-[#2D6A4F] bg-[#2D6A4F]/10 px-4 py-2 rounded-full">{m}</li>
-                  ))}
-                </ul>
+              <div class="bloque">
+                <h2>Marcas de {cat.name.toLowerCase()} sin gluten que distribuimos</h2>
+                <div class="texto">
+                  <p>
+                    {marcas.length === 1
+                      ? `Por ahora trabajamos una sola marca en esta categoría, certificada por ANMAT`
+                      : `Trabajamos ${marcas.length} marcas en esta categoría, todas certificadas por ANMAT`}
+                    {' '}y con entrega directa en Mendoza, San Juan y San Luis.
+                  </p>
+                  <ul class="flex flex-wrap gap-2">
+                    {marcas.map(m => (
+                      <li class="rounded-[6px] border border-[#b9c1bb] px-3 py-1 font-medium">{m}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             )}
 
             {contenido.presentaciones && (
-              <div class="mt-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-[#1C1C1C] mb-4">
-                  Presentaciones, bultos y unidades por caja
-                </h2>
-                {parrafos(contenido.presentaciones).map(p => (
-                  <p class="text-base text-gray-600 leading-relaxed mb-4">{p}</p>
-                ))}
+              <div class="bloque">
+                <h2>Presentaciones, bultos y unidades por caja</h2>
+                <div class="texto">
+                  {parrafos(contenido.presentaciones).map(p => <p>{p}</p>)}
+                </div>
               </div>
             )}
 
             {contenido.minimoCompra && (
-              <div class="mt-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-[#1C1C1C] mb-4">
-                  Mínimo de compra
-                </h2>
-                {parrafos(contenido.minimoCompra).map(p => (
-                  <p class="text-base text-gray-600 leading-relaxed mb-4">{p}</p>
-                ))}
+              <div class="bloque">
+                <h2>Mínimo de compra</h2>
+                <div class="texto">
+                  {parrafos(contenido.minimoCompra).map(p => <p>{p}</p>)}
+                </div>
               </div>
             )}
 
             {contenido.secciones.map(sec => (
-              <div class="mt-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-[#1C1C1C] mb-4">{sec.titulo}</h2>
-                {parrafos(sec.cuerpo).map(p => (
-                  <p class="text-base text-gray-600 leading-relaxed mb-4">{p}</p>
-                ))}
+              <div class="bloque">
+                <h2>{sec.titulo}</h2>
+                <div class="texto">
+                  {parrafos(sec.cuerpo).map(p => <p>{p}</p>)}
+                </div>
               </div>
             ))}
           </div>
@@ -267,75 +262,67 @@ const schema = {
       </section>
     )}
 
-    <!-- Info blocks -->
-    <section class="py-14 bg-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl">
-          <div class="bg-[#FAFAF8] border border-gray-100 rounded-2xl p-6">
-            <div class="text-3xl font-bold text-[#2D6A4F] mb-1">{cat.count}</div>
-            <div class="text-sm text-gray-500">productos de {cat.name.toLowerCase()} sin gluten</div>
+    <!-- Datos -->
+    <section class="border-y border-line">
+      <div class="contenedor grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {[
+          vacia ? ['100%', 'del catálogo libre de gluten'] : [String(cat.count), `productos de ${nombre} sin gluten`],
+          ['3', 'provincias de cobertura directa'],
+          ['10+', 'años distribuyendo sin gluten'],
+        ].map(([valor, texto]) => (
+          <div class="flex items-center gap-4 py-6 sm:block sm:px-8 sm:py-7 sm:first:pl-0">
+            <div class="min-w-16 text-5xl font-bold leading-none text-leaf [font-stretch:62%] lg:text-6xl">{valor}</div>
+            <div class="lectura !leading-snug sm:mt-2">{texto}</div>
           </div>
-          <div class="bg-[#FAFAF8] border border-gray-100 rounded-2xl p-6">
-            <div class="text-3xl font-bold text-[#2D6A4F] mb-1">3</div>
-            <div class="text-sm text-gray-500">provincias de cobertura directa</div>
-          </div>
-          <div class="bg-[#FAFAF8] border border-gray-100 rounded-2xl p-6">
-            <div class="text-3xl font-bold text-[#2D6A4F] mb-1">10+</div>
-            <div class="text-sm text-gray-500">años distribuyendo sin gluten</div>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
 
     <!-- Enlazado cruzado entre categorías -->
-    <section class="py-14 lg:py-16 bg-[#FAFAF8] border-t border-gray-100">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="py-9 lg:py-12">
+      <div class="contenedor">
         {relacionadas.length > 0 && (
           <>
-            <h2 class="text-2xl sm:text-3xl font-bold text-[#1C1C1C] mb-2">
+            <h2 class="titulo">
               Otras categorías que se piden junto con {cat.name.toLowerCase()}
             </h2>
-            <p class="text-base text-gray-500 mb-8 max-w-2xl">
+            <p class="lectura mt-1.5 text-muted">
               Los comercios que nos compran {cat.name.toLowerCase()} sin gluten suelen sumar
               estas categorías al mismo pedido.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
-              {relacionadas.map(rel => (
-                <a
-                  href={`/categorias/${rel.slug}/`}
-                  class="group flex items-center gap-4 bg-white border border-gray-100 hover:border-[#2D6A4F]/30 rounded-2xl p-4 transition-all hover:shadow-md"
-                >
-                  <img
-                    src={rel.productos[0]?.imagen ?? rel.imageUrl}
-                    alt={`${rel.name} sin gluten al por mayor`}
-                    width="64"
-                    height="64"
-                    loading="lazy"
-                    decoding="async"
-                    class="w-16 h-16 shrink-0 rounded-xl object-contain bg-[#FAFAF8] p-1.5"
-                  />
-                  <span class="min-w-0">
-                    <span class="block font-semibold text-[#1C1C1C] group-hover:text-[#2D6A4F] transition-colors">
-                      {rel.name} sin gluten al por mayor
+            <div class="relacionadas mb-9 mt-5 grid gap-3 sm:grid-cols-2" style={`--n:${relacionadas.length};--medio:${relacionadas.length % 3 === 0 ? 3 : relacionadas.length % 2 === 0 ? 2 : relacionadas.length}`}>
+              {relacionadas.map(rel => {
+                const recorte = recorteDe(rel.slug);
+                return (
+                  <a
+                    href={`/categorias/${rel.slug}/`}
+                    class="flex items-center gap-4 rounded-[12px] border border-line p-4 transition-colors hover:border-leaf hover:text-leaf"
+                  >
+                    <img
+                      src={recorte?.src ?? rel.productos[0].imagen}
+                      alt={`${rel.name} sin gluten al por mayor`}
+                      width="80"
+                      height="80"
+                      loading="lazy"
+                      decoding="async"
+                      class="size-16 shrink-0 object-contain"
+                    />
+                    <span class="min-w-0 leading-snug">
+                      <span class="block font-semibold">{rel.name} sin gluten al por mayor</span>
+                      <span class="mt-1 block text-sm text-muted">{rel.count} productos certificados</span>
                     </span>
-                    <span class="block text-sm text-gray-500">{rel.count} productos certificados</span>
-                  </span>
-                </a>
-              ))}
+                  </a>
+                );
+              })}
             </div>
           </>
         )}
 
-        <h2 class="text-lg font-semibold text-[#1C1C1C] mb-4">
-          Todo el catálogo sin gluten al por mayor
-        </h2>
-        <ul class="flex flex-wrap gap-2">
+        <h2 class="text-xl">Todo el catálogo sin gluten al por mayor</h2>
+        <ul class="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {restoDelCatalogo.map(otra => (
-            <li>
-              <a
-                href={`/categorias/${otra.slug}/`}
-                class="inline-block text-sm text-gray-600 hover:text-[#2D6A4F] bg-white border border-gray-100 hover:border-[#2D6A4F]/30 px-4 py-2 rounded-full transition-colors"
-              >
+            <li class="border-b border-line">
+              <a href={`/categorias/${otra.slug}/`} class="block py-2.5 font-serif underline-offset-4 hover:text-leaf hover:underline">
                 {otra.name} sin gluten al por mayor
               </a>
             </li>
@@ -345,35 +332,74 @@ const schema = {
     </section>
 
     <!-- CTA final -->
-    <section class="py-16 bg-[#2D6A4F]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-4">
-          ¿Querés {cat.name.toLowerCase()} sin gluten para tu comercio?
-        </h2>
-        <p class="text-white/80 mb-8 max-w-xl mx-auto">
-          Abastecemos dietéticas, almacenes, supermercados y gastronomía en Mendoza, San Juan y San Luis. Precios mayoristas con entrega directa.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1da851] text-white font-semibold px-8 py-4 rounded-full transition-all hover:scale-105 shadow-md"
-          >
+    <section id="contacto" class="contenedor pb-10 lg:pb-14">
+      <div class="sobre-oscuro grid gap-6 rounded-[12px] bg-leaf px-5 py-7 text-white sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:px-10 lg:py-9">
+        <div>
+          <h2 class="cartel">¿Querés {cat.name.toLowerCase()} sin gluten para tu comercio?</h2>
+          <p class="lectura mt-3 max-w-[58ch]">
+            Abastecemos dietéticas, almacenes, supermercados y gastronomía en Mendoza, San Juan y San Luis. Precios mayoristas con entrega directa.
+          </p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="boton boton-blanco hover:!bg-ink">
+            <Icon nombre="whatsapp" />
             Consultar por WhatsApp
           </a>
-          <a
-            href="/#categorias"
-            class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-4 rounded-full transition-all border border-white/20"
-          >
-            ← Ver todas las categorías
+          <a href="/#categorias" class="boton !text-white shadow-[inset_0_0_0_1.5px_#fff] hover:bg-ink">
+            <Icon nombre="flecha-izquierda" tam={18} />
+            Ver todas las categorías
           </a>
         </div>
       </div>
     </section>
   </main>
 
+  <WhatsAppButton mensaje={mensaje} />
   <Footer />
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </Layout>
+
+<style>
+  .bloque {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    break-inside: avoid;
+    border-top: 1px solid var(--color-line);
+  }
+  .bloque h2 { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); line-height: 1.15; }
+  .texto { max-width: 76ch; }
+  .texto > * + * { margin-top: 1rem; }
+  .texto p { color: var(--color-muted); font-family: var(--font-serif); font-size: 1.125rem; }
+
+  @media (width >= 64rem) { .relacionadas { grid-template-columns: repeat(var(--medio), minmax(0, 1fr)); } }
+  @media (width >= 96rem) { .relacionadas { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+
+  /* Producto al que se llega desde el buscador */
+  #productos :global(.producto) { scroll-margin-top: 1rem; }
+  #productos :global(.producto:target) { border-color: var(--color-leaf); box-shadow: 0 0 0 3px rgb(0 105 74 / 0.25); }
+
+  /* En el celular las marcas se deslizan de costado */
+  @media (width < 64rem) {
+    #filtros { margin-inline: calc(50% - 50vw); padding: 2px max(1rem, calc(50vw - 50%)); overflow-x: auto; scrollbar-width: none; }
+    #filtros::-webkit-scrollbar { display: none; }
+  }
+</style>
+
+<script>
+  const filtros = document.querySelectorAll<HTMLButtonElement>('#filtros .filtro');
+  const productos = document.querySelectorAll<HTMLElement>('#productos .producto');
+  const estado = document.getElementById('estado-filtro');
+
+  filtros.forEach(boton => boton.addEventListener('click', () => {
+    const marca = boton.dataset.marca ?? '';
+    filtros.forEach(f => f.setAttribute('aria-pressed', String(f === boton)));
+    let visibles = 0;
+    productos.forEach(p => {
+      p.hidden = marca !== '' && p.dataset.marca !== marca;
+      if (!p.hidden) visibles++;
+    });
+    if (estado) estado.textContent = `${visibles} productos${marca ? ` de ${marca}` : ''}`;
+  }));
+</script>

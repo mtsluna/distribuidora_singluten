@@ -1,0 +1,40 @@
+---
+import { categories, totalProductos } from '../data/categories.ts';
+import { whatsapp } from '../lib/contacto.ts';
+
+/** Pasos para un comercio que compra por primera vez. La dirección de la página privada no va en el sitio. */
+const pasos = [
+  {
+    titulo: 'Pedí el acceso a la página privada',
+    texto: 'Contanos qué comercio tenés y en qué zona estás.',
+    enlace: { texto: 'Escribinos por WhatsApp', href: whatsapp('Hola, quiero pedir el acceso a la página de pedidos para mi comercio.') },
+  },
+  { titulo: 'Ingresá y armá tu pedido', texto: 'Elegí los productos con sus precios mayoristas, desde el celular o la computadora.' },
+  { titulo: 'Te lo llevamos', texto: 'Coordinamos la entrega según tu zona y el volumen del pedido, en Mendoza, San Juan y San Luis.' },
+];
+---
+
+<section id="como-comprar" class="contenedor pb-10 lg:pb-14">
+  <div class="rounded-[12px] bg-cream px-5 py-7 sm:px-8 lg:px-10 lg:py-9">
+    <h2 class="cartel text-leaf lg:text-center">Cómo empezar a comprar</h2>
+    <p class="lectura mt-3 max-w-[68ch] lg:mx-auto lg:text-balance lg:text-center">
+      Abastecemos dietéticas, almacenes, supermercados y gastronomía con
+      <strong class="font-semibold">{totalProductos} productos certificados por ANMAT</strong>
+      en {categories.length} categorías. Más de 10 años en el rubro.
+    </p>
+    <ol class="mt-7 grid gap-7 lg:mt-9 lg:grid-cols-3 lg:gap-12">
+      {pasos.map((p, i) => (
+        <li class="flex gap-4">
+          <span class="cartel !text-[2.75rem] text-leaf" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3 class="text-xl">{p.titulo}</h3>
+            <p class="lectura mt-1.5">{p.texto}</p>
+            {p.enlace && (
+              <a href={p.enlace.href} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center font-semibold text-leaf underline underline-offset-4">{p.enlace.texto}</a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

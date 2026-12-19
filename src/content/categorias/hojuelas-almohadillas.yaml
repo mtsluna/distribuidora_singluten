@@ -1,0 +1,55 @@
+intro: |
+  Las hojuelas y las almohadillas son bocados crocantes con relleno que se comen solos, como
+  snack, o con leche en el desayuno. Cubren un lugar que a la persona celíaca le cuesta
+  mucho resolver: el cereal relleno de góndola casi siempre lleva trigo o avena, y la
+  versión apta no se consigue en cualquier comercio.
+
+secciones:
+  - titulo: De qué están hechas
+    cuerpo: |
+      Son un extruido a base de harina de arroz y harina de maíz, dos cereales que no forman
+      parte de la sigla TACC. El extruido es lo que les da la textura aireada y crocante, y
+      adentro va el relleno: avellana, frutilla o limón en las hojuelas, chocolate o frutilla
+      en las almohadillas.
+
+      Lo que define si un producto así es apto no es sólo la harina sino también el relleno y
+      la línea donde se elabora. Por eso el rótulo oficial importa más que la lista de
+      ingredientes: un relleno de chocolate o de avellana puede traer trazas aunque la masa
+      sea de arroz.
+
+  - titulo: "Hojuelas o almohadillas: cuál conviene tener"
+    cuerpo: |
+      No compiten entre sí. Las hojuelas son la opción dulce clásica y funcionan bien como
+      colación. Las almohadillas están endulzadas con stevia y no tienen azúcar añadida, así
+      que las busca quien además de evitar el gluten cuida el azúcar.
+
+      Un detalle para quien atiende el mostrador: el envase de las almohadillas lleva la
+      leyenda de edulcorantes, no recomendable en niños. Si la compra es para la merienda de
+      un chico, corresponde ofrecer las hojuelas.
+
+  - titulo: "Dónde se venden bien las hojuelas sin gluten"
+    cuerpo: |
+      En dietéticas van junto a granolas, avenas y leches, porque se resuelven en la misma
+      compra del desayuno. En almacenes y kioscos rinden más en el sector de snacks: la bolsa
+      es individual y la ventana del envase deja ver el producto.
+
+      Al ser un producto crocante, lo que más lo perjudica es la humedad. Conviene exhibirlo
+      lejos de heladeras y puertas, y reponer en cantidades chicas y frecuentes.
+
+  - titulo: "Certificación ANMAT de hojuelas y almohadillas"
+    cuerpo: |
+      Las hojuelas y almohadillas del catálogo están certificadas por ANMAT como libres de
+      gluten y llevan el símbolo oficial en el frente del envase. Es lo primero que mira
+      quien compra para una persona celíaca, así que conviene que quede a la vista en el
+      estante.
+
+marcas: null            # TODO cliente
+presentaciones: null    # TODO cliente
+minimoCompra: null      # TODO cliente
+
+relacionadas:
+  - granolas
+  - leches
+  - avenas
+  - snacks
+  - barras-de-cereal-proteicas

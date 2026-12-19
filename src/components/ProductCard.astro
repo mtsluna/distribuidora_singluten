@@ -1,0 +1,44 @@
+---
+import { textoAlternativo, type Product } from '../data/categories.ts';
+
+interface Props {
+  producto: Product;
+  /** Si se pasa, el nombre enlaza a esta dirección. */
+  href?: string;
+  /** Ancla de la tarjeta; sólo en la página de la categoría. */
+  id?: string;
+  prioridad?: 'alta' | 'visible' | 'diferida';
+}
+const { producto: p, href, id, prioridad = 'diferida' } = Astro.props;
+const diferida = prioridad === 'diferida';
+---
+
+<figure id={id} class="producto" data-marca={p.marca ?? ''}>
+  <div class="producto-foto">
+    <img
+      src={p.imagen}
+      alt={textoAlternativo(p)}
+      width="400"
+      height="400"
+      loading={diferida ? 'lazy' : 'eager'}
+      fetchpriority={prioridad === 'alta' ? 'high' : 'auto'}
+      decoding={diferida ? 'async' : 'sync'}
+    />
+  </div>
+  <figcaption>
+    {p.marca && <span class="producto-marca">{p.marca}</span>}
+    {href
+      ? <a href={href} class="producto-nombre producto-enlace">{p.nombre}</a>
+      : <span class="producto-nombre">{p.nombre}</span>}
+  </figcaption>
+  {p.presentacion && <span class="producto-medida">{p.presentacion}</span>}
+</figure>
+
+<script>
+  // Si una foto no carga, la tarjeta muestra un aviso en su lugar
+  const sinFoto = (img: HTMLImageElement) => img.parentElement?.classList.add('sin-foto');
+  document.querySelectorAll<HTMLImageElement>('.producto-foto img').forEach(img => {
+    if (img.complete && img.naturalWidth === 0) sinFoto(img);
+    else img.addEventListener('error', () => sinFoto(img), { once: true });
+  });
+</script>

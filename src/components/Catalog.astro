@@ -1,0 +1,32 @@
+---
+/** Filas de productos con banners intercalados, en el orden de las categorías de la tienda. */
+import Banner from './Banner.astro';
+import ProductRow from './ProductRow.astro';
+---
+
+<section id="destacados" aria-label="Productos destacados" class="contenedor space-y-7 pb-10 lg:space-y-11 lg:pb-14">
+  <ProductRow slug="galletas" />
+
+  <ProductRow slug="harinas-y-premezclas" bandeja>
+    <Banner foto="arroz" ancho={1024} alto={560} href="/categorias/harinas-y-premezclas/" titulo="Harinas y Premezclas" boton="Ver harinas">
+      El insumo de dietéticas, panaderías y cocinas que amasan sin gluten
+    </Banner>
+  </ProductRow>
+
+  <ProductRow slug="snacks" bandeja>
+    <Banner foto="pochoclo" ancho={960} alto={420} href="/categorias/snacks/" titulo="Snacks" boton="Ver snacks">
+      Nachos, aritos y bocaditos de muchas marcas, para kioscos y almacenes
+    </Banner>
+  </ProductRow>
+
+  <ProductRow slug="fideos-y-pastas" />
+
+  <div class="grid gap-4 lg:grid-cols-2 lg:gap-6">
+    <Banner foto="chocolate" ancho={1024} alto={420} href="/categorias/alfajores/" titulo="Alfajores" boton="Ver alfajores">
+      De chocolate, de maní, de limón y surtidos, para vender por unidad en el mostrador
+    </Banner>
+    <Banner foto="condimentos" ancho={1024} alto={560} href="/categorias/condimentos/" titulo="Condimentos" boton="Ver condimentos">
+      Para la cocina y para la góndola, certificados por ANMAT
+    </Banner>
+  </div>
+</section>

@@ -1,58 +1,38 @@
 #!/usr/bin/env node
 /**
- * Genera src/data/products.ts a partir del export CSV del backoffice.
+ * Genera src/data/products.ts y public/images/productos/ a partir del catálogo
+ * de la tienda de la distribuidora.
  *
- *   node scripts/generar-catalogo.mjs [ruta-al-csv]   (default: ./catalogo.csv)
+ *   node scripts/generar-catalogo.mjs <carpeta>
  *
- * El CSV no trae encabezado y sus columnas son:
- *   0 id del producto
- *   1 nombre completo   -> "<producto> - <marca> x <presentación>"
- *   2 imágenes          -> array de Postgres: {url1,url2}
- *   3 nombre de categoría
- *   4 id de categoría
- *   5 imagen de categoría
+ * La carpeta tiene que traer:
+ *   catalogo.json   { categorias: [{ id, name, priority }],
+ *                     productos:  [{ id, sku, name, categoria, priority, active, imagen }] }
+ *                   `categoria` es el id de la categoría e `imagen` la clave de la foto.
+ *                   `priority` es la ponderación: el menor va primero y, a igualdad, se
+ *                   ordena por nombre, igual que en la tienda.
+ *   originales/     las fotos, con el nombre de archivo de esa clave.
+ *
+ * El export no debe incluir precios, costos ni datos de clientes: este repo termina
+ * en un sitio público. Sólo se publican los productos activos que tienen foto.
  *
  * Marca y presentación no vienen en columnas propias: están embebidas en el
- * nombre con un formato bastante regular pero de espaciado irregular, así que
- * se parsean de derecha a izquierda (primero la presentación, después la marca).
+ * nombre ("<producto> - <marca> x <presentación>") con un espaciado irregular, así
+ * que se parsean de derecha a izquierda (primero la presentación, después la marca).
  *
- * El mapeo de categoría del CSV a slug del sitio vive en src/data/categories.ts
- * y es deliberadamente manual: los slugs ya están indexados por Google y no
- * deben cambiar aunque el backoffice renombre una categoría.
+ * Los ids de los productos son anclas ya indexadas (#producto-<id>). Los que existían
+ * antes de la tienda nueva conservan el suyo, que se busca por código en
+ * scripts/ids-indexados.json; los demás usan el id de la tienda.
+ *
+ * El mapeo de categoría a slug del sitio vive en src/data/categories.ts y es
+ * deliberadamente manual: los slugs ya están indexados por Google y no deben cambiar
+ * aunque la tienda renombre una categoría.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-const CSV = process.argv[2] ?? 'catalogo.csv';
 const SALIDA = 'src/data/products.ts';
-
-// ---------------------------------------------------------------- CSV
-
-function parseCSV(texto) {
-  const filas = [];
-  let fila = [], campo = '', enComillas = false;
-
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i];
-    if (enComillas) {
-      if (c === '"') {
-        if (texto[i + 1] === '"') { campo += '"'; i++; }
-        else enComillas = false;
-      } else campo += c;
-    } else if (c === '"') enComillas = true;
-    else if (c === ',') { fila.push(campo); campo = ''; }
-    else if (c === '\n') {
-      fila.push(campo); campo = '';
-      if (fila.some(x => x !== '')) filas.push(fila);
-      fila = [];
-    } else if (c !== '\r') campo += c;
-  }
-  if (campo !== '' || fila.length) {
-    fila.push(campo);
-    if (fila.some(x => x !== '')) filas.push(fila);
-  }
-  return filas;
-}
+const FOTOS = 'public/images/productos';
 
 // ------------------------------------------------- nombre / marca / presentación
 
@@ -110,45 +90,67 @@ export function parseNombre(crudo) {
     }
   }
 
+  // Otros la escriben antes de la marca: "Premezcla Universal x 10kg - Doña Pacha".
+  if (marca && !presentacion) {
+    const mn = nombre.match(RE_PRESENTACION_CON_X);
+    if (mn) {
+      presentacion = formatearPresentacion(mn[1], mn[2]);
+      nombre = nombre.slice(0, mn.index);
+    }
+  }
+
   return { nombre: limpiar(nombre), marca: marca ? limpiar(marca) : null, presentacion };
 }
 
 // ---------------------------------------------------------------- generación
 
+/** "Fideos Tallarín - Smams x 300 gr" -> "fideos-tallarin-smams-300-gr" */
+function nombreDeArchivo(p) {
+  return [p.nombre, p.marca, p.presentacion].filter(Boolean).join(' ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 function main() {
-  if (!fs.existsSync(CSV)) {
-    console.error(`No encuentro el CSV en ${CSV}`);
-    console.error('Uso: node scripts/generar-catalogo.mjs [ruta-al-csv]');
+  const carpeta = process.argv[2];
+  if (!carpeta || !fs.existsSync(path.join(carpeta, 'catalogo.json'))) {
+    console.error('Uso: node scripts/generar-catalogo.mjs <carpeta con catalogo.json y originales/>');
     process.exit(1);
   }
 
-  const filas = parseCSV(fs.readFileSync(CSV, 'utf8'));
-  const productos = filas.map(f => {
-    const imagenes = f[2].replace(/^\{|\}$/g, '').split(',')
-      .map(s => s.trim().replace(/^"|"$/g, ''))
-      .filter(Boolean);
-    return {
-      id: f[0].trim(),
-      ...parseNombre(f[1]),
-      imagen: imagenes[0] ?? null,
-      categoria: f[3].trim().replace(/\s+/g, ' '),
-      categoriaImagen: f[5].trim(),
-    };
-  }).filter(p => p.imagen);
+  const fuente = JSON.parse(fs.readFileSync(path.join(carpeta, 'catalogo.json'), 'utf8'));
+  const indexados = JSON.parse(fs.readFileSync('scripts/ids-indexados.json', 'utf8'));
+  const porPonderacion = (a, b) =>
+    a.priority - b.priority || a.name.localeCompare(b.name, 'es', { ignorePunctuation: true });
+  const ordenadas = fuente.categorias.toSorted(porPonderacion);
+  const categorias = new Map(ordenadas.map(c => [c.id, c.name.trim().replace(/\s+/g, ' ')]));
 
-  // Orden estable: por categoría y después por nombre, para que el diff del
-  // archivo generado sea legible entre exports sucesivos.
-  productos.sort((a, b) =>
-    a.categoria.localeCompare(b.categoria, 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+  // Agrupados por categoría y, dentro de cada una, por ponderación.
+  const productos = ordenadas.flatMap(c =>
+    fuente.productos.filter(p => p.categoria === c.id && p.active && p.imagen).sort(porPonderacion)
+  ).map(p => ({
+    id: indexados[p.sku] ?? p.id,
+    ...parseNombre(p.name),
+    imagen: path.basename(p.imagen),
+    categoria: categorias.get(p.categoria),
+  }));
 
-  const imagenesDeCategoria = new Map();
-  for (const p of productos) {
-    if (!imagenesDeCategoria.has(p.categoria)) imagenesDeCategoria.set(p.categoria, p.categoriaImagen);
+  // El nombre del archivo describe el producto. Si dos coinciden, se agrega el final del id.
+  // Se recorren en un orden fijo para que cambiar la ponderación no renombre fotos.
+  fs.mkdirSync(FOTOS, { recursive: true });
+  const usados = new Set();
+  for (const p of productos.toSorted((a, b) => a.id.localeCompare(b.id))) {
+    let archivo = nombreDeArchivo(p);
+    if (usados.has(archivo)) archivo += `-${p.id.slice(-6)}`;
+    usados.add(archivo);
+    archivo += path.extname(p.imagen);
+    fs.copyFileSync(path.join(carpeta, 'originales', p.imagen), path.join(FOTOS, archivo));
+    p.imagen = `/images/productos/${archivo}`;
   }
 
   const ts = `// ARCHIVO GENERADO — no editar a mano.
-// Se regenera con: node scripts/generar-catalogo.mjs [ruta-al-csv]
-// Fuente: export CSV del backoffice (${path.basename(CSV)}).
+// Se regenera con: node scripts/generar-catalogo.mjs <carpeta>
+// Fuente: catálogo de la tienda de la distribuidora.
 
 export interface Product {
   id: string;
@@ -158,29 +160,28 @@ export interface Product {
   marca: string | null;
   /** Presentación normalizada, p. ej. "200 gr", "473 ml", "12 u". */
   presentacion: string | null;
+  /** Ruta de la foto dentro del sitio. */
   imagen: string;
-  /** Nombre de la categoría tal como viene del backoffice. */
+  /** Nombre de la categoría tal como viene de la tienda. */
   categoria: string;
 }
 
-export const products: Product[] = ${JSON.stringify(
-    productos.map(({ categoriaImagen, ...p }) => p), null, 2
-  )};
+/** Nombres de las categorías según su ponderación en la tienda. */
+export const ordenCategorias: string[] = ${JSON.stringify([...categorias.values()], null, 2)};
 
-/** Imagen de portada de cada categoría, según el backoffice. */
-export const categoryImages: Record<string, string> = ${JSON.stringify(
-    Object.fromEntries(imagenesDeCategoria), null, 2
-  )};
+/** Dentro de cada categoría, el orden es el de la ponderación en la tienda. */
+export const products: Product[] = ${JSON.stringify(productos, null, 2)};
 `;
 
   fs.writeFileSync(SALIDA, ts);
 
-  const porCategoria = {};
-  for (const p of productos) porCategoria[p.categoria] = (porCategoria[p.categoria] ?? 0) + 1;
+  const enUso = new Set(productos.map(p => path.basename(p.imagen)));
+  const sobran = fs.readdirSync(FOTOS).filter(f => !enUso.has(f));
 
-  console.log(`${SALIDA}: ${productos.length} productos en ${Object.keys(porCategoria).length} categorías`);
+  console.log(`${SALIDA}: ${productos.length} productos en ${new Set(productos.map(p => p.categoria)).size} categorías`);
   console.log(`  con marca: ${productos.filter(p => p.marca).length}`);
   console.log(`  con presentación: ${productos.filter(p => p.presentacion).length}`);
+  if (sobran.length) console.log(`  fotos de ${FOTOS} que ya no se usan y se pueden borrar:\n    ${sobran.join('\n    ')}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
