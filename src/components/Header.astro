@@ -58,6 +58,7 @@ const actual = Astro.url.pathname;
       </ul>
       <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
         <a href="/#categorias" class="inline-flex min-h-11 items-center font-semibold text-leaf">Ver todo el catálogo</a>
+        <a href="/marcas/" class="inline-flex min-h-11 items-center font-semibold text-leaf">Ver todas las marcas</a>
         {institucional.map(e => <a href={e.href} class="inline-flex min-h-11 items-center lg:hidden">{e.texto}</a>)}
       </div>
       <a href="/#contacto" class="boton boton-verde mt-3 w-full lg:hidden">Solicitá precios</a>
@@ -68,6 +69,7 @@ const actual = Astro.url.pathname;
 <nav class="cinta" aria-label="Principal">
   <ul class="contenedor">
     {destacadas.map(c => <li><a href={`/categorias/${c.slug}/`} aria-current={actual.includes(`/${c.slug}/`) ? 'page' : undefined}>{c.name}</a></li>)}
+    <li><a href="/marcas/" aria-current={actual.startsWith('/marcas/') ? 'page' : undefined}>Marcas</a></li>
     <li>
       <button type="button" aria-controls="menu" aria-expanded="false">Más categorías <Icon nombre="chevron-abajo" tam={16} /></button>
     </li>

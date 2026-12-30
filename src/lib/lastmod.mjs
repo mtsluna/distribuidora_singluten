@@ -40,6 +40,8 @@ function masReciente(archivos) {
 
 const LAYOUT = 'src/layouts/Layout.astro';
 const DATOS = 'src/data/categories.ts';
+const PRODUCTOS = 'src/data/products.ts';
+const DATOS_MARCAS = 'src/data/marcas.ts';
 const PLANTILLA_CATEGORIA = 'src/pages/categorias/[slug].astro';
 
 function componentesHome() {
@@ -51,7 +53,7 @@ function componentesHome() {
 }
 
 /** Devuelve un Map<pathname, Date> con el lastmod de cada URL del sitio. */
-export function construirLastmod(slugs) {
+export function construirLastmod(slugs, slugsMarcas = []) {
   const mapa = new Map();
 
   mapa.set('/', masReciente(['src/pages/index.astro', DATOS, LAYOUT, ...componentesHome()]));
@@ -60,6 +62,15 @@ export function construirLastmod(slugs) {
     mapa.set(
       `/categorias/${slug}/`,
       masReciente([`src/content/categorias/${slug}.yaml`, DATOS, PLANTILLA_CATEGORIA, LAYOUT])
+    );
+  }
+
+  mapa.set('/marcas/', masReciente(['src/pages/marcas/index.astro', DATOS_MARCAS, PRODUCTOS, LAYOUT]));
+
+  for (const slug of slugsMarcas) {
+    mapa.set(
+      `/marcas/${slug}/`,
+      masReciente([`src/content/marcas/${slug}.yaml`, DATOS_MARCAS, PRODUCTOS, 'src/pages/marcas/[slug].astro', LAYOUT])
     );
   }
 

@@ -1,0 +1,109 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { categories } from '../../data/categories.ts';
+import { marcas, marcasActivas } from '../../data/marcas.ts';
+import { whatsapp } from '../../lib/contacto.ts';
+
+const SITE_URL = 'https://www.distribuidorasingluten.com.ar';
+const URL_PAGINA = `${SITE_URL}/marcas/`;
+
+const title = 'Marcas Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo';
+const description = 'Smams, Natuzen, Delicel, Doña Rosa, Julicroc y todas las marcas sin gluten que distribuimos al por mayor en Mendoza, San Juan y San Luis.';
+const mensaje = 'Hola, quiero consultar precios mayoristas de las marcas sin gluten que distribuyen.';
+
+/** Marcas de cada categoría, para quien sabe qué producto busca pero no de qué marca. */
+const porCategoria = categories
+  .map(c => ({
+    categoria: c,
+    marcas: marcasActivas.filter(m => m.porCategoria.some(g => g.categoria === c)),
+  }))
+  .filter(g => g.marcas.length > 1);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Marcas' },
+      ],
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${URL_PAGINA}#list`,
+      name: 'Marcas sin gluten al por mayor',
+      numberOfItems: marcas.length,
+      itemListElement: marcas.map((m, i) => ({
+        '@type': 'ListItem', position: i + 1, name: m.name, url: `${URL_PAGINA}${m.slug}/`,
+      })),
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description}>
+  <Header />
+  <main id="contenido">
+    <section class="contenedor">
+      <nav aria-label="Migas de pan" class="py-3 text-[0.9375rem] lg:py-4">
+        <ol class="flex flex-wrap items-center gap-x-2">
+          <li><a href="/" class="inline-block py-1 underline-offset-4 hover:underline">Inicio</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page" class="font-semibold">Marcas</li>
+        </ol>
+      </nav>
+      <div class="border-b border-line pb-5 sm:text-center">
+        <h1 class="cartel !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">
+          Marcas <br class="sm:hidden" /><span class="text-leaf">sin gluten al por mayor</span>
+        </h1>
+        <p class="lectura mx-auto mt-3 max-w-[70ch] text-muted">
+          Todos los productos del catálogo están certificados por ANMAT como libres de gluten. Elegí una para ver sus productos y pedinos precios para tu comercio en Mendoza, San Juan o San Luis.
+        </p>
+      </div>
+
+      <ul class="mt-5 grid grid-cols-2 gap-2.5 pb-10 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-6 lg:pb-14 xl:grid-cols-7">
+        {marcas.map((m, i) => <li><BrandCard marca={m} diferida={i >= 6} /></li>)}
+      </ul>
+    </section>
+
+    <section class="border-t border-line">
+      <div class="contenedor py-9 lg:py-12">
+        <h2 class="titulo">Marcas sin gluten por tipo de producto</h2>
+        <div class="mt-4 grid gap-x-12 md:grid-cols-2">
+          {porCategoria.map(({ categoria, marcas }) => (
+            <div class="border-b border-line py-4">
+              <h3 class="font-semibold">
+                <a href={`/categorias/${categoria.slug}/`} class="underline-offset-4 hover:text-leaf hover:underline">{categoria.name} sin gluten</a>
+              </h3>
+              <ul class="mt-1 flex flex-wrap gap-x-4 font-serif">
+                {marcas.map(m => <li><a href={`/marcas/${m.slug}/`} class="inline-block py-1.5 text-leaf underline-offset-4 hover:underline">{m.name}</a></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="contenedor pb-10 lg:pb-14">
+      <div class="sobre-oscuro grid gap-6 rounded-[12px] bg-leaf px-5 py-7 text-white sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:px-10 lg:py-9">
+        <div>
+          <h2 class="cartel">¿Buscás una marca para tu comercio?</h2>
+          <p class="lectura mt-3 max-w-[58ch]">Escribinos y te pasamos disponibilidad y precios mayoristas, con entrega directa en Cuyo.</p>
+        </div>
+        <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" class="boton boton-blanco hover:!bg-ink">
+          <Icon nombre="whatsapp" />
+          Consultar por WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+  <WhatsAppButton mensaje={mensaje} />
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Layout>

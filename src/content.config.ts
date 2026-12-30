@@ -46,4 +46,17 @@ const categorias = defineCollection({
   }),
 });
 
-export const collections = { categorias };
+/** Textos de cada marca. El nombre del archivo es el `slug` de src/data/marcas.ts. */
+const marcas = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/marcas' }),
+  schema: z.object({
+    /** Qué productos tiene, para la descripción que muestra Google. */
+    resumen: z.string().max(72),
+    /** Presentación de la marca, según lo que hay en el catálogo. */
+    intro: z.string().min(80),
+    /** Para qué comercios sirve y cómo exhibirla. */
+    comercio: z.string().min(120),
+  }),
+});
+
+export const collections = { categorias, marcas };

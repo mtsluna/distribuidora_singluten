@@ -9,6 +9,7 @@ import { getCollection } from 'astro:content';
 import { categories, categoriasSinProductos, nombreCompleto } from '../../data/categories.ts';
 import type { Category } from '../../data/categories.ts';
 import { recorteDe } from '../../data/recortes.ts';
+import { marcaDe } from '../../data/marcas.ts';
 import { whatsapp } from '../../lib/contacto.ts';
 
 const SITE_URL = "https://www.distribuidorasingluten.com.ar";
@@ -48,8 +49,8 @@ const parrafos = (texto: string) =>
  * El YAML puede sobrescribirla si el cliente prefiere un orden o recorte propio.
  */
 const marcas = contenido?.marcas
-  ?? [...new Set(cat.productos.map(p => p.marca).filter(Boolean))]
-      .sort((a, b) => a!.localeCompare(b!, 'es')) as string[];
+  ?? [...new Set((cat.productos.map(p => p.marca).filter(Boolean) as string[]).map(m => marcaDe(m)?.name ?? m))]
+      .sort((a, b) => a.localeCompare(b, 'es'));
 
 /** Categorías relacionadas para el enlazado cruzado (T3). */
 const relacionadas = (contenido?.relacionadas ?? [])
@@ -224,9 +225,16 @@ const schema = {
                     {' '}y con entrega directa en Mendoza, San Juan y San Luis.
                   </p>
                   <ul class="flex flex-wrap gap-2">
-                    {marcas.map(m => (
-                      <li class="rounded-[6px] border border-[#b9c1bb] px-3 py-1 font-medium">{m}</li>
-                    ))}
+                    {marcas.map(m => {
+                      const pagina = marcaDe(m);
+                      return (
+                        <li>
+                          {pagina
+                            ? <a href={`/marcas/${pagina.slug}/`} class="block rounded-[6px] border border-[#b9c1bb] px-3 py-1 font-medium transition-colors hover:border-leaf hover:text-leaf">{m}</a>
+                            : <span class="block rounded-[6px] border border-[#b9c1bb] px-3 py-1 font-medium">{m}</span>}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

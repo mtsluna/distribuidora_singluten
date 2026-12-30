@@ -7,11 +7,11 @@ import { construirLastmod } from './src/lib/lastmod.mjs';
 
 const SITE = 'https://www.distribuidorasingluten.com.ar';
 
-const slugs = readdirSync('./src/content/categorias')
+const slugsDe = carpeta => readdirSync(`./src/content/${carpeta}`)
   .filter(f => f.endsWith('.yaml'))
   .map(f => f.replace(/\.yaml$/, ''));
 
-const lastmod = construirLastmod(slugs);
+const lastmod = construirLastmod(slugsDe('categorias'), slugsDe('marcas'));
 
 // https://astro.build/config
 export default defineConfig({

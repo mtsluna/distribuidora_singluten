@@ -1,9 +1,10 @@
 /**
  * Arma las imágenes que se ven al compartir un enlace del sitio (WhatsApp, Facebook, etc.):
- * una para el inicio y una por categoría con sus tres primeros productos.
+ * una para el inicio y una por categoría y por marca con sus tres primeros productos.
  *
  *   node scripts/generar-compartir.mjs            (todas)
  *   node scripts/generar-compartir.mjs galletas   (sólo una; la del inicio es "inicio")
+ *   node scripts/generar-compartir.mjs marcas     (todas las marcas; una sola: marcas/smams)
  *
  * Usa el Chrome instalado; si está en otro lugar, pasar la ruta en la variable CHROME.
  * Son JPG de 1200×630 y livianos porque WhatsApp descarta las imágenes pesadas.
@@ -15,6 +16,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { categories } from '../src/data/categories.ts';
+import { marcasActivas } from '../src/data/marcas.ts';
 
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const DESTINO = 'public/images/compartir';
@@ -38,7 +40,8 @@ const pagina = ({ fondo, arriba, abajo, fotos }) => `<!doctype html><meta charse
 
 // Las fotos de condimentos traen una franja con el nombre a la izquierda: se recorta, y se
 // eligen las que muestran la especia. El resto de las categorías usa sus primeros productos.
-const ESPECIALES = { condimentos: { franja: 0.235, ids: ['cmhhz9e9v0158tl0c1l3dk9bd', 'cmhhz8ea400ictl0c58ga0hov', 'cmhhz9egp015ctl0cvbcg0uwi'] } };
+const CONDIMENTOS = { franja: 0.235, ids: ['cmhhz9e9v0158tl0c1l3dk9bd', 'cmhhz8ea400ictl0c58ga0hov', 'cmhhz9egp015ctl0cvbcg0uwi'] };
+const ESPECIALES = { condimentos: CONDIMENTOS, pergola: CONDIMENTOS };
 
 /** Foto del catálogo sin los márgenes blancos. */
 async function foto(producto, franja = 0) {
@@ -70,13 +73,17 @@ const portadas = [{
 }, ...categories.map(c => ({
   archivo: c.slug, fondo: '#fff', arriba: c.name.replace('&', '&amp;'), abajo: 'sin gluten al por mayor',
   fotos: () => fotosDe(c),
-}))].filter(p => !process.argv[2] || p.archivo === process.argv[2]);
+})), ...marcasActivas.map(m => ({
+  archivo: `marcas/${m.slug}`, fondo: '#fff', arriba: m.name, abajo: 'sin gluten al por mayor',
+  fotos: () => fotosDe(m),
+}))].filter(p => !process.argv[2] || p.archivo === process.argv[2] || p.archivo.startsWith(`${process.argv[2]}/`));
 
-fs.mkdirSync(DESTINO, { recursive: true });
+fs.mkdirSync(`${DESTINO}/marcas`, { recursive: true });
 const armar = async p => {
-  const html = path.join(temporal, `${p.archivo}.html`), png = path.join(temporal, `${p.archivo}.png`);
+  const nombre = p.archivo.replace('/', '-');
+  const html = path.join(temporal, `${nombre}.html`), png = path.join(temporal, `${nombre}.png`);
   fs.writeFileSync(html, pagina({ ...p, fotos: await p.fotos() }));
-  await promisify(execFile)(CHROME, ['--headless', '--hide-scrollbars', '--force-device-scale-factor=2', `--user-data-dir=${path.join(temporal, `perfil-${p.archivo}`)}`, '--window-size=1200,630', `--screenshot=${png}`, `file://${html}`], { timeout: 60000 });
+  await promisify(execFile)(CHROME, ['--headless', '--hide-scrollbars', '--force-device-scale-factor=2', `--user-data-dir=${path.join(temporal, `perfil-${nombre}`)}`, '--window-size=1200,630', `--screenshot=${png}`, `file://${html}`], { timeout: 60000 });
   const info = await sharp(png).resize(1200, 630).flatten({ background: '#fff' }).jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' }).toFile(`${DESTINO}/${p.archivo}.jpg`);
   console.log(`✓ ${p.archivo}.jpg ${info.width}×${info.height}, ${Math.round(info.size / 1024)} KB`);
 };

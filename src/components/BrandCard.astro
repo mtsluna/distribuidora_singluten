@@ -1,0 +1,18 @@
+---
+import type { Marca } from '../data/marcas.ts';
+
+interface Props { marca: Marca; diferida?: boolean }
+const { marca: m, diferida = true } = Astro.props;
+---
+
+<a href={`/marcas/${m.slug}/`} class="group flex h-full flex-col overflow-hidden rounded-[12px] border border-line text-center transition-colors hover:border-leaf">
+  <span class="grid aspect-[3/2] place-items-center">
+    {m.logo
+      ? <img src={m.logo} alt="" width="480" height="320" loading={diferida ? 'lazy' : 'eager'} decoding="async" class="size-full object-contain" />
+      : <span class="px-2 text-2xl font-bold leading-none [font-stretch:62%]" aria-hidden="true">{m.name}</span>}
+  </span>
+  <span class="flex flex-1 flex-col justify-center border-t border-line px-2 py-2.5">
+    <span class="text-[0.9375rem] font-semibold leading-tight group-hover:text-leaf">{m.name}</span>
+    <span class="mt-0.5 text-[0.8125rem] text-muted sm:text-sm">{m.count === 0 ? 'Consultar' : `${m.count} ${m.count === 1 ? 'producto' : 'productos'}`}</span>
+  </span>
+</a>
