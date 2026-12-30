@@ -1,0 +1,64 @@
+---
+/** GitHub Pages muestra esta página, con estado 404, en toda dirección que no existe. */
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import BrandCard from '../components/BrandCard.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { categories } from '../data/categories.ts';
+import { marcasPorSurtido } from '../data/marcas.ts';
+import { recorteDe } from '../data/recortes.ts';
+import { whatsapp } from '../lib/contacto.ts';
+
+const mensaje = 'Hola, busco un producto sin gluten y no lo encontré en la página. ¿Lo trabajan?';
+---
+
+<Layout title="Página no encontrada | Distribuidora Sin Gluten" description="La página que buscás no existe o cambió de dirección. Buscá por producto, categoría o marca." noindex>
+  <Header />
+  <main id="contenido">
+    <section class="contenedor py-10 text-center lg:py-16">
+      <p class="font-semibold text-leaf">Error 404</p>
+      <h1 class="cartel mt-2 !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">No encontramos esta página</h1>
+      <p class="lectura mx-auto mt-4 max-w-[56ch] text-muted">
+        Puede que la dirección haya cambiado o que el producto ya no esté en el catálogo. Buscalo por nombre o marca, o escribinos y te decimos si lo tenemos.
+      </p>
+      <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <button id="ir-al-buscador" type="button" class="boton boton-verde"><Icon nombre="buscar" tam={18} />Buscar un producto</button>
+        <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" class="boton boton-linea"><Icon nombre="whatsapp" tam={18} />Consultar por WhatsApp</a>
+      </div>
+      <p class="mt-5"><a href="/" class="inline-block py-2 font-semibold text-leaf underline-offset-4 hover:underline">Volver al inicio</a></p>
+    </section>
+
+    <section class="contenedor pb-10 lg:pb-14">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="titulo">Categorías principales</h2>
+        <a href="/#categorias" class="whitespace-nowrap py-2.5 font-semibold text-leaf underline-offset-4 hover:underline">Ver todas<span class="sr-only"> las categorías</span></a>
+      </div>
+      <ul class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        {categories.slice(0, 6).map(c => (
+          <li>
+            <a href={`/categorias/${c.slug}/`} class="group flex h-full flex-col items-center rounded-[12px] border border-line px-2.5 py-4 text-center transition-colors hover:border-leaf">
+              <img src={recorteDe(c.slug)?.src ?? c.productos[0].imagen} alt="" width="96" height="96" loading="lazy" decoding="async" class="h-24 w-full object-contain" />
+              <span class="mt-3 text-[0.9375rem] font-semibold leading-tight group-hover:text-leaf">{c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-9 flex items-baseline justify-between gap-4">
+        <h2 class="titulo">Marcas con más productos</h2>
+        <a href="/marcas/" class="whitespace-nowrap py-2.5 font-semibold text-leaf underline-offset-4 hover:underline">Ver todas<span class="sr-only"> las marcas</span></a>
+      </div>
+      <ul class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
+        {marcasPorSurtido.slice(0, 6).map(m => <li><BrandCard marca={m} /></li>)}
+      </ul>
+    </section>
+  </main>
+  <WhatsAppButton mensaje={mensaje} />
+  <Footer />
+</Layout>
+
+<script>
+  document.getElementById('ir-al-buscador')?.addEventListener('click', () => document.getElementById('buscar')?.focus());
+</script>

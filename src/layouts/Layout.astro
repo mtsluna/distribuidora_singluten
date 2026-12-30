@@ -11,6 +11,8 @@ interface Props {
   textoCompartir?: string;
   image?: string;
   altCompartir?: string;
+  /** Para páginas que no deben aparecer en Google, como la de error. */
+  noindex?: boolean;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   textoCompartir = description,
   image = `https://www.distribuidorasingluten.com.ar/images/compartir/inicio.jpg`,
   altCompartir = "Distribuidora mayorista Sin Gluten: galletas, fideos y premezclas",
+  noindex = false,
 } = Astro.props;
 
 const canonicalURL = Astro.url.toString();
@@ -151,8 +154,8 @@ const schemaOrg = {
     <!-- Primary SEO -->
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
-    <meta name="robots" content="index, follow" />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
