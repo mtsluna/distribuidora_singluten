@@ -1,0 +1,24 @@
+orden: 2
+pregunta: "¿El dulce de membrillo tiene gluten?"
+titulo: "¿El Dulce de Membrillo Tiene Gluten? Sin Gluten y Sin TACC"
+descripcion: "La receta es fruta y azúcar, sin gluten. El riesgo está en los agregados y en el corte al mostrador. Cómo elegir membrillo sin gluten y sin TACC."
+respuesta: "La receta tradicional del dulce de membrillo es fruta y azúcar, y no tiene gluten. El riesgo aparece en los agregados de algunas versiones industriales y, sobre todo, cuando se corta al mostrador con un cuchillo que tocó pan o tartas. Lo más seguro es el envasado con símbolo sin gluten o sin TACC."
+categoria: membrillos
+secciones:
+  - titulo: Qué mirar en el envase
+    cuerpo: |
+      Lo primero es el símbolo oficial. Después, la lista de ingredientes: fruta, azúcar y
+      gelificantes como la pectina son lo habitual. Si aparece almidón sin aclarar de qué
+      origen es, y el envase no tiene el símbolo, no hay forma de saber si es apto.
+
+      Lo mismo vale para el dulce de batata y para las jaleas, que se fabrican de manera parecida.
+  - titulo: Por qué evitar el que se corta en el momento
+    cuerpo: |
+      Un membrillo apto deja de serlo si se apoya en una tabla con migas o se corta con el
+      cuchillo de la pastafrola. En fiambrerías y almacenes conviene pedir el producto cerrado de
+      fábrica, o preguntar si tienen tabla y cuchillo exclusivos.
+  - titulo: Pastafrola, pepas y otras recetas con membrillo
+    cuerpo: |
+      Que el dulce sea apto no vuelve apta a la receta. La pastafrola y las pepas comunes se
+      hacen con harina de trigo. Para comerlas sin gluten y sin TACC tienen que estar hechas con
+      premezcla apta y en una cocina sin contaminación, o comprarse envasadas y certificadas.

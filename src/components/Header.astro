@@ -59,6 +59,7 @@ const actual = Astro.url.pathname;
       <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
         <a href="/#categorias" class="inline-flex min-h-11 items-center font-semibold text-leaf">Ver todo el catálogo</a>
         <a href="/marcas/" class="inline-flex min-h-11 items-center font-semibold text-leaf">Ver todas las marcas</a>
+        <a href="/guias/" class="inline-flex min-h-11 items-center font-semibold text-leaf">Guías</a>
         {institucional.map(e => <a href={e.href} class="inline-flex min-h-11 items-center lg:hidden">{e.texto}</a>)}
       </div>
       <a href="/#contacto" class="boton boton-verde mt-3 w-full lg:hidden">Solicitá precios</a>

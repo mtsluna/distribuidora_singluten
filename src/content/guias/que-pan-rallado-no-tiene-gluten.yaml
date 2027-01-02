@@ -1,0 +1,25 @@
+orden: 4
+pregunta: "¿Qué pan rallado no tiene gluten?"
+titulo: "¿Qué Pan Rallado No Tiene Gluten? Marcas Sin Gluten y Sin TACC"
+descripcion: "El pan rallado común es de trigo. Qué marcas hay sin gluten y sin TACC, con qué reemplazarlo y cómo usarlo en milanesas sin contaminarlo."
+respuesta: "El pan rallado común tiene gluten, porque es pan de trigo molido. No tienen gluten los que se hacen con pan apto, arroz o maíz y llevan el símbolo oficial sin gluten o sin TACC. En nuestro catálogo hay pan rallado certificado de Smams, Dimax, Amadda y Natuzen."
+categoria: pan-rallado
+secciones:
+  - titulo: Con qué se puede reemplazar
+    cuerpo: |
+      Para rebozar sirven el rebozador sin gluten, las galletas de arroz procesadas o los copos de
+      maíz triturados, siempre que cada uno tenga su símbolo. La polenta fina da una
+      cobertura más crocante, y el puré de papas en escamas, una más suave.
+
+      El rebozador y el pan rallado no son lo mismo: el primero suele venir condimentado y con
+      un grano pensado para adherir, y el segundo es neutro y sirve también para rellenos.
+  - titulo: Cómo usarlo en milanesas
+    cuerpo: |
+      El pan rallado sin gluten absorbe menos humedad que el de trigo. Ayuda pasar la carne por
+      huevo, presionar bien el rebozado y dejarla descansar unos minutos en la heladera
+      antes de cocinarla. Así se despega menos.
+  - titulo: El aceite y la fuente también cuentan
+    cuerpo: |
+      Una milanesa sin gluten frita en el aceite donde antes se frieron milanesas comunes deja
+      de ser apta. Hacen falta aceite limpio, fuente y utensilios separados, y cocinar primero
+      la versión sin gluten y sin TACC.

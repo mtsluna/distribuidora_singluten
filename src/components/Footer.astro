@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { categories } from '../data/categories.ts';
+import { provincias } from '../data/provincias.ts';
 import { TELEFONO, TELEFONO_VISIBLE, whatsapp } from '../lib/contacto.ts';
 
 const enlaces = [
@@ -8,6 +9,7 @@ const enlaces = [
   { href: "/#nosotros", label: "Nosotros" },
   { href: "/#categorias", label: "Categorías" },
   { href: "/marcas/", label: "Marcas" },
+  { href: "/guias/", label: "Guías" },
   { href: "/#cobertura", label: "Cobertura" },
   { href: "/#preguntas-frecuentes", label: "FAQ" },
   { href: "/#contacto", label: "Contacto" },
@@ -38,15 +40,17 @@ const enlaces = [
           <img src="/images/logo-chico.webp" alt="Distribuidora Sin Gluten" width="60" height="60" loading="lazy" class="size-15" />
           <div class="leading-tight">
             <span class="block text-lg font-semibold">Distribuidora Sin Gluten</span>
-            <span class="block text-sm text-muted">Mayorista Sin gluten</span>
+            <span class="block text-sm text-muted">Mayorista sin gluten y sin TACC</span>
           </div>
         </div>
         <p class="lectura mt-4 max-w-[42ch] !text-base">
-          Distribuidora mayorista de productos sin gluten en el interior de Argentina.
+          Distribuidora mayorista de productos sin gluten y sin TACC en el interior de Argentina.
           Más de 10 años abasteciendo el mercado de Cuyo y alrededores.
         </p>
         <p class="pie-titulo mt-6">Provincias</p>
-        <p class="lectura mt-1 !text-base">Mendoza · San Juan · San Luis</p>
+        <ul class="mt-1 flex flex-wrap gap-x-5">
+          {provincias.map(p => <li><a href={`/cobertura/${p.slug}/`} class="pie-enlace">{p.name}</a></li>)}
+        </ul>
       </div>
     </div>
   </div>

@@ -1,11 +1,34 @@
+titulo: "Cerveza Sin Gluten y Sin TACC al Por Mayor: Rubia y Negra"
+descripcion: "Cerveza sin gluten y sin TACC para comercios: rubia, roja y negra, marcas argentinas y cómo verificarlas. A pedido en Mendoza, San Juan y San Luis."
+
 intro: |
-  La cerveza sin gluten es la categoría más técnica del catálogo y la que más
+  La cerveza sin gluten y sin TACC es la categoría más técnica del rubro y la que más
   malentendidos genera. La cerveza tradicional se hace con malta de cebada, o sea que el
   gluten no es una contaminación accidental sino el ingrediente central. Lograr una
   cerveza apta implica cambiar el proceso, no filtrar el producto, y eso explica por qué
   hay tan pocas opciones y por qué el que las encuentra se vuelve cliente fijo.
 
 secciones:
+  - titulo: "Cerveza negra sin gluten y sin TACC"
+    cuerpo: |
+      La cerveza negra tradicional debe su color y su sabor a café a la malta de cebada
+      tostada, así que una negra común no es apta. La versión sin gluten y sin TACC llega al
+      mismo perfil tostando otros granos, como mijo, sorgo o arroz.
+
+      Es más difícil de encontrar que la rubia, porque pocas cervecerías la hacen y en tandas
+      chicas. Si la querés para tu comercio, escribinos con tiempo: la buscamos a pedido y te
+      confirmamos marca, formato y cantidad mínima.
+
+  - titulo: "Marcas de cerveza sin gluten y sin TACC en Argentina"
+    cuerpo: |
+      Entre las cervezas argentinas que se presentan como sin gluten o sin TACC están Straus,
+      Almirante Donn, Linz, Dorfler y la línea sin gluten y sin TACC de Glück, que incluye una stout.
+      Las nombramos como referencia del mercado: hoy no forman parte de nuestro catálogo.
+
+      Las autorizaciones cambian, y hubo cervezas importadas con sello sin TACC que ANMAT
+      prohibió vender. Antes de ofrecer una, buscá la marca y la variedad exacta en el listado
+      oficial de alimentos libres de gluten de ANMAT: que una variedad figure no habilita al resto.
+
   - titulo: Dos caminos muy distintos para hacerla
     cuerpo: |
       El primero es cervecear sin cebada, con sorgo, arroz, mijo o maíz como grano base.
@@ -15,12 +38,12 @@ secciones:
       El segundo es partir de cebada y degradar el gluten con enzimas durante la
       fermentación. Da una cerveza más parecida a la tradicional, pero es la vía que exige
       controles analíticos más estrictos, porque lo que se mide es un residuo. En Argentina
-      cualquiera de las dos sólo puede rotularse sin TACC si el producto terminado está
+      cualquiera de las dos sólo puede rotularse sin gluten o sin TACC si el producto terminado está
       inscripto en el Listado Oficial y verifica el límite de 10 mg de gluten por kilo.
 
   - titulo: Cómo se maneja en el punto de venta
     cuerpo: |
-      Es la única categoría del catálogo con producto en vidrio, así que el flete y el
+      Suele venir en vidrio, así que el flete y el
       apilado tienen otras reglas: caja cerrada, nunca invertida y con separadores. La
       rotura no sólo es pérdida, también arruina el resto del bulto.
 
@@ -40,10 +63,10 @@ secciones:
 
   - titulo: "Certificación ANMAT de la cerveza sin gluten"
     cuerpo: |
-      Todas las cervezas del catálogo están certificadas por ANMAT y figuran en el Listado
-      Oficial de Alimentos Libres de Gluten. Es la categoría donde menos hay que
-      improvisar: una cerveza artesanal presentada como apta sin registro no tiene forma de
-      demostrar el nivel de gluten residual, y el comercio que la vende asume ese riesgo.
+      Sólo ofrecemos cervezas autorizadas como libres de gluten, que se pueden verificar en
+      el listado oficial de ANMAT. Es la categoría donde menos hay que improvisar: una
+      cerveza artesanal presentada como apta sin registro no tiene forma de demostrar el
+      nivel de gluten residual, y el comercio que la vende asume ese riesgo.
 
 marcas: null            # TODO cliente
 presentaciones: null    # TODO cliente

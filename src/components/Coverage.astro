@@ -2,9 +2,9 @@
 import Icon from './Icon.astro';
 
 const provinces = [
-  { name: "Mendoza", desc: "Gran Mendoza, Godoy Cruz, Luján de Cuyo, Maipú y San Rafael" },
-  { name: "San Juan", desc: "Capital, Rawson, Rivadavia y alrededores" },
-  { name: "San Luis", desc: "Capital y Villa Mercedes" },
+  { name: "Mendoza", href: "/cobertura/mendoza/", desc: "Los 18 departamentos: Gran Mendoza, Este, Valle de Uco, Lavalle y Sur" },
+  { name: "San Juan", href: "/cobertura/san-juan/", desc: "Los 19 departamentos, del Gran San Juan a Jáchal y Valle Fértil" },
+  { name: "San Luis", href: "/cobertura/san-luis/", desc: "Los 9 departamentos, con la capital, Villa Mercedes y Merlo" },
 ];
 
 /** Contornos simplificados a partir de los límites provinciales de datos.gob.ar (Georef). */
@@ -42,7 +42,7 @@ const ciudades = [
       </h2>
       <p class="lectura mt-4 max-w-[76ch]">
         Nuestra distribución cubre el <strong class="text-ink">corazón del interior argentino</strong>.
-        Mientras la mayoría de los distribuidores sin gluten opera desde Buenos Aires,
+        Mientras la mayoría de los distribuidores sin gluten y sin TACC opera desde Buenos Aires,
         nosotros tenemos presencia directa en Cuyo — con entregas rápidas y sin costos de flete de larga distancia.
       </p>
 
@@ -53,7 +53,7 @@ const ciudades = [
               <Icon nombre="check" />
             </span>
             <div>
-              <p class="text-lg font-semibold leading-snug">{p.name}</p>
+              <a href={p.href} class="text-lg font-semibold leading-snug underline underline-offset-4 hover:text-leaf">{p.name}</a>
               <p class="lectura !text-[1.0625rem] text-muted">{p.desc}</p>
             </div>
           </li>

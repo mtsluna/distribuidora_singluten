@@ -11,7 +11,7 @@ const slugsDe = carpeta => readdirSync(`./src/content/${carpeta}`)
   .filter(f => f.endsWith('.yaml'))
   .map(f => f.replace(/\.yaml$/, ''));
 
-const lastmod = construirLastmod(slugsDe('categorias'), slugsDe('marcas'));
+const lastmod = construirLastmod(slugsDe('categorias'), slugsDe('marcas'), slugsDe('guias'));
 
 // https://astro.build/config
 export default defineConfig({

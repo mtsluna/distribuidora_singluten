@@ -16,8 +16,8 @@ interface Props {
 }
 
 const {
-  title = "Distribuidora Sin Gluten | Mayorista Sin gluten | Cuyo, Argentina",
-  description = "Distribuidora mayorista de productos sin gluten y sin gluten en Cuyo. Más de 10 años de experiencia abasteciendo Mendoza, San Juan y San Luis.",
+  title = "Distribuidora Sin Gluten y Sin TACC | Mayorista en Mendoza y Cuyo",
+  description = "Distribuidora mayorista de productos sin gluten y sin TACC en Cuyo. Más de 10 años de experiencia abasteciendo Mendoza, San Juan y San Luis.",
   tituloCompartir = title,
   textoCompartir = description,
   image = `https://www.distribuidorasingluten.com.ar/images/compartir/inicio.jpg`,
@@ -35,8 +35,8 @@ const schemaOrg = {
       "@type": ["WholesaleStore", "LocalBusiness"],
       "@id": `${SITE_URL}/#business`,
       "name": "Distribuidora Sin Gluten",
-      "alternateName": ["Distribuidora Sin Gluten", "Mayorista Sin gluten Cuyo"],
-      "description": `Distribuidora mayorista de productos sin gluten y sin gluten en la región de Cuyo, Argentina. Más de 10 años de trayectoria. ${totalProductos} productos certificados por ANMAT en ${categories.length} categorías.`,
+      "alternateName": ["Distribuidora Sin Gluten", "Mayorista Sin Gluten y Sin TACC Cuyo"],
+      "description": `Distribuidora mayorista de productos sin gluten y sin TACC en la región de Cuyo, Argentina. Más de 10 años de trayectoria. ${totalProductos} productos certificados por ANMAT en ${categories.length} categorías.`,
       "url": SITE_URL,
       "telephone": "+5492615080439",
       "email": "singlutenmendoza@gmail.com",
@@ -71,14 +71,14 @@ const schemaOrg = {
         "name": "Distribuidora Sin Gluten"
       },
       "knowsAbout": [
-        "productos sin gluten", "sin gluten", "alimentos para celíacos",
+        "productos sin gluten", "productos sin TACC", "alimentos para celíacos",
         "distribución mayorista de alimentos", "normativa ANMAT alimentos sin gluten"
       ],
       "makesOffer": {
         "@type": "Offer",
         "itemOffered": {
           "@type": "Service",
-          "name": "Distribución mayorista de productos sin gluten",
+          "name": "Distribución mayorista de productos sin gluten y sin TACC",
           "description": `Venta y distribución al por mayor de ${totalProductos} productos sin gluten certificados por ANMAT para dietéticas, almacenes, supermercados y gastronomía en Cuyo.`
         },
         "eligibleCustomerType": "http://purl.org/goodrelations/v1#Business",
@@ -87,9 +87,9 @@ const schemaOrg = {
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "@id": `${SITE_URL}/#catalog`,
-        "name": "Catálogo de productos sin gluten",
+        "name": "Catálogo de productos sin gluten y sin TACC",
         "numberOfItems": totalProductos,
-        "description": `${totalProductos} productos sin gluten y sin gluten certificados por ANMAT, en ${categories.length} categorías.`
+        "description": `${totalProductos} productos sin gluten y sin TACC certificados por ANMAT, en ${categories.length} categorías.`
       },
       "logo": {
         "@type": "ImageObject",
@@ -105,7 +105,7 @@ const schemaOrg = {
       "@id": `${SITE_URL}/#website`,
       "url": SITE_URL,
       "name": "Distribuidora Sin Gluten",
-      "description": "Distribuidora mayorista de productos sin gluten y sin gluten en Cuyo, Argentina.",
+      "description": "Distribuidora mayorista de productos sin gluten y sin TACC en Cuyo, Argentina.",
       "publisher": { "@id": `${SITE_URL}/#business` },
       "inLanguage": "es-AR"
     },
@@ -130,8 +130,8 @@ const schemaOrg = {
     {
       "@type": "ItemList",
       "@id": `${SITE_URL}/#category-list`,
-      "name": "Categorías de productos sin gluten",
-      "description": `${categories.length} categorías de productos sin gluten y sin gluten distribuidos por Distribuidora Sin Gluten en la región de Cuyo.`,
+      "name": "Categorías de productos sin gluten y sin TACC",
+      "description": `${categories.length} categorías de productos sin gluten y sin TACC distribuidos por Distribuidora Sin Gluten en la región de Cuyo.`,
       "numberOfItems": categories.length,
       "itemListOrder": "https://schema.org/ItemListOrderAscending",
       "itemListElement": categories.map((cat, i) => ({

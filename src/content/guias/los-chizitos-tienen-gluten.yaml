@@ -1,0 +1,26 @@
+orden: 3
+pregunta: "¿Los chizitos tienen gluten?"
+titulo: "¿Los Chizitos Tienen Gluten? Cuáles Son Sin Gluten y Sin TACC"
+descripcion: "Los chizitos se hacen con maíz, pero el saborizante puede tener gluten. Cómo saber si chizitos, palitos y papas son sin gluten y sin TACC."
+respuesta: "Los chizitos se hacen con sémola de maíz, que no tiene gluten, pero no todos son aptos. El saborizante de queso puede llevar derivados de trigo o cebada, y muchas fábricas usan la misma línea para snacks con harina de trigo. Son sin gluten y sin TACC sólo los que tienen el símbolo oficial en el paquete."
+categoria: snacks
+filtro: "chiz|snack sabor queso|palito de maíz|papas fritas sabor cheddar"
+secciones:
+  - titulo: Qué pasa con los otros snacks
+    cuerpo: |
+      Los palitos salados comunes se hacen con harina de trigo y no son aptos, aunque hay
+      versiones sin gluten y sin TACC. Las papas fritas son papa, aceite y sal, pero las
+      saborizadas tienen el mismo problema que los chizitos: el riesgo está en el sabor.
+
+      Con los nachos pasa algo parecido. La base es maíz, pero algunas marcas lo mezclan con
+      harina de trigo, así que también se eligen por el símbolo.
+  - titulo: Una marca apta no alcanza
+    cuerpo: |
+      La certificación es de cada producto. Una misma marca puede tener chizitos clásicos
+      aptos y otro sabor que no lo es. Hay que mirar el paquete puntual, también cuando cambia el
+      diseño o el tamaño.
+  - titulo: Para cumpleaños y picadas
+    cuerpo: |
+      Conviene servir los snacks aptos en un plato aparte, en vez de mezclarlos con los comunes.
+      Basta con que compartan el bol para que dejen de ser seguros. Más simple todavía es
+      poner todos los snacks sin gluten y sin TACC, y que coma todo el mundo de la misma mesa.

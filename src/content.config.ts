@@ -15,6 +15,10 @@ import { glob } from 'astro/loaders';
 const categorias = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/categorias' }),
   schema: z.object({
+    /** Opcionales: reemplazan el título y la descripción que muestra Google. */
+    titulo: z.string().max(65).nullable().default(null),
+    descripcion: z.string().max(160).nullable().default(null),
+
     /** 1-2 párrafos de apertura, propios de esta categoría. */
     intro: z.string().min(120),
 
@@ -59,4 +63,23 @@ const marcas = defineCollection({
   }),
 });
 
-export const collections = { categorias, marcas };
+/** Guías: preguntas que la gente busca en Google. El nombre del archivo es la URL en /guias/. */
+const guias = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/guias' }),
+  schema: z.object({
+    /** La pregunta, tal cual se busca. Es el <h1>. */
+    pregunta: z.string(),
+    titulo: z.string().max(65),
+    descripcion: z.string().max(160),
+    /** Respuesta directa, antes de cualquier explicación. */
+    respuesta: z.string().min(80),
+    secciones: z.array(z.object({ titulo: z.string(), cuerpo: z.string() })).min(2),
+    /** Slug de la categoría con la que se relaciona: de ahí salen los productos. */
+    categoria: z.string(),
+    /** Opcional: qué productos mostrar, por nombre (expresión regular). */
+    filtro: z.string().nullable().default(null),
+    orden: z.number(),
+  }),
+});
+
+export const collections = { categorias, marcas, guias };

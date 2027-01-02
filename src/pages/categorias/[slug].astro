@@ -18,6 +18,8 @@ const SITE_URL = "https://www.distribuidorasingluten.com.ar";
 const EAGER_IMAGES = 4;
 
 type Contenido = {
+  titulo: string | null;
+  descripcion: string | null;
   intro: string;
   secciones: { titulo: string; cuerpo: string }[];
   marcas: string[] | null;
@@ -65,8 +67,19 @@ const restoDelCatalogo = [...categories, ...categoriasSinProductos].filter(
 const vacia = cat.count === 0;
 const nombre = cat.name.toLowerCase();
 
-const title = `${cat.name} Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo`;
-const description = `Distribuidora mayorista de ${nombre} sin gluten en Mendoza, San Juan y San Luis. ${vacia ? 'Consultá disponibilidad por WhatsApp' : `${cat.count} productos certificados por ANMAT`}. Solo venta a comercios.`;
+const title = contenido?.titulo ?? `${cat.name} Sin Gluten y Sin TACC al Por Mayor${cat.name.length < 15 ? ' | Marcas en Cuyo' : ''}`;
+
+/** Las marcas con más productos primero, y sólo las que entran en lo que muestra Google. */
+const marcasPrincipales = marcas
+  .map(m => ({ m, n: cat.productos.filter(p => p.marca && (marcaDe(p.marca)?.name ?? p.marca) === m).length }))
+  .sort((a, b) => b.n - a.n).map(x => x.m);
+const describir = (n: number) => {
+  const lista = marcasPrincipales.slice(0, n).join(', ') + (n < marcasPrincipales.length ? ' y más' : '');
+  return `${cat.name} sin gluten y sin TACC al por mayor${n ? `: ${lista}` : ''}. ${cat.count} ${cat.count === 1 ? 'producto' : 'productos'} con certificación ANMAT en Mendoza, San Juan y San Luis.`;
+};
+const description = contenido?.descripcion
+  ?? [5, 4, 3, 2, 1].filter(n => n <= marcasPrincipales.length).map(describir).find(d => d.length <= 158)
+  ?? describir(0);
 // Se arman con scripts/generar-compartir.mjs
 const image = vacia ? undefined : `${SITE_URL}/images/compartir/${cat.slug}.jpg`;
 
@@ -100,8 +113,8 @@ const schema = {
       // públicos. Un ListItem con nombre, imagen y ancla no dispara esa validación.
       "@type": "ItemList",
       "@id": `${SITE_URL}/categorias/${cat.slug}/#list`,
-      "name": `${cat.name} sin gluten`,
-      "description": `Distribuidora mayorista de ${cat.name.toLowerCase()} sin gluten en Cuyo. ${cat.count} productos certificados por ANMAT.`,
+      "name": `${cat.name} sin gluten y sin TACC`,
+      "description": `Distribuidora mayorista de ${cat.name.toLowerCase()} sin gluten y sin TACC en Cuyo. ${cat.count} productos certificados por ANMAT.`,
       "numberOfItems": cat.count,
       "itemListOrder": "https://schema.org/ItemListOrderAscending",
       "itemListElement": cat.productos.map((p, i) => ({
@@ -136,7 +149,7 @@ const schema = {
         {foto && <img src={foto.src} alt="" width={foto.ancho} height={foto.alto} class="h-20 w-16 shrink-0 object-contain sm:h-24 sm:w-24" />}
         <h1 class="cartel !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">
           {cat.name}<br/>
-          <span class="text-[0.62em] text-leaf">sin gluten al por mayor</span>
+          <span class="text-[0.62em] text-leaf">sin gluten y sin TACC al por mayor</span>
         </h1>
       </div>
 
@@ -144,7 +157,7 @@ const schema = {
         <div class="max-w-[100ch]">
           {vacia ? (
             <p class="lectura">
-              <strong class="font-semibold">Por el momento no tenemos {nombre} en el catálogo.</strong> Escribinos por WhatsApp y te contamos qué hay disponible.
+              <strong class="font-semibold">Conseguimos {nombre} a pedido para tu comercio.</strong> Hoy no están en el catálogo del sitio: escribinos por WhatsApp con la marca o el tipo que buscás y te pasamos disponibilidad y precio.
             </p>
           ) : (
             <p class="lectura">
@@ -153,7 +166,7 @@ const schema = {
           )}
           {!vacia && (
             <p class="lectura mt-2 text-muted">
-              Todos nuestros {cat.name.toLowerCase()} sin gluten cuentan con certificación oficial de ANMAT (Administración Nacional de Medicamentos, Alimentos y Tecnología Médica) y son aptos para celíacos y personas con intolerancia al gluten.
+              Todos los productos de {cat.name.toLowerCase()} sin gluten y sin TACC cuentan con certificación oficial de ANMAT (Administración Nacional de Medicamentos, Alimentos y Tecnología Médica) y son aptos para celíacos y personas con intolerancia al gluten.
             </p>
           )}
         </div>
@@ -163,7 +176,7 @@ const schema = {
             Consultar {vacia ? 'disponibilidad' : 'precios'} de {cat.name}
           </a>
           <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] font-medium lg:flex-col">
-            {[!vacia && `${cat.count} productos disponibles`, 'Certificado ANMAT', 'Solo mayorista'].filter(Boolean).map(t => (
+            {[!vacia && `${cat.count} productos disponibles`, vacia ? 'A pedido' : 'Certificado ANMAT', 'Solo mayorista'].filter(Boolean).map(t => (
               <li class="flex items-center gap-1.5"><Icon nombre="check" tam={18} class="text-leaf" />{t}</li>
             ))}
           </ul>
@@ -175,7 +188,7 @@ const schema = {
     {cat.productos.length > 0 && (
       <section class="contenedor pb-10 pt-7 lg:pb-14 lg:pt-9">
         <h2 class="titulo">
-          {cat.count} {cat.name.toLowerCase()} sin gluten en nuestro catálogo
+          {cat.name} sin gluten y sin TACC: {cat.count} {cat.count === 1 ? 'producto' : 'productos'} en catálogo
         </h2>
 
         {conFiltro && (
@@ -216,11 +229,11 @@ const schema = {
             </div>
             {marcas.length > 0 && (
               <div class="bloque">
-                <h2>Marcas de {cat.name.toLowerCase()} sin gluten que distribuimos</h2>
+                <h2>Marcas de {cat.name.toLowerCase()} sin gluten y sin TACC que distribuimos</h2>
                 <div class="texto">
                   <p>
                     {marcas.length === 1
-                      ? `Por ahora trabajamos una sola marca en esta categoría, certificada por ANMAT`
+                      ? `Por ahora trabajamos una sola marca en esta categoría, ${marcas[0]}, certificada por ANMAT`
                       : `Trabajamos ${marcas.length} marcas en esta categoría, todas certificadas por ANMAT`}
                     {' '}y con entrega directa en Mendoza, San Juan y San Luis.
                   </p>
@@ -327,7 +340,7 @@ const schema = {
           </>
         )}
 
-        <h2 class="text-xl">Todo el catálogo sin gluten al por mayor</h2>
+        <h2 class="text-xl">Todo el catálogo sin gluten y sin TACC al por mayor</h2>
         <ul class="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {restoDelCatalogo.map(otra => (
             <li class="border-b border-line">
@@ -344,7 +357,7 @@ const schema = {
     <section id="contacto" class="contenedor pb-10 lg:pb-14">
       <div class="sobre-oscuro grid gap-6 rounded-[12px] bg-leaf px-5 py-7 text-white sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12 lg:px-10 lg:py-9">
         <div>
-          <h2 class="cartel">¿Querés {cat.name.toLowerCase()} sin gluten para tu comercio?</h2>
+          <h2 class="cartel">¿Querés {cat.name.toLowerCase()} sin gluten y sin TACC para tu comercio?</h2>
           <p class="lectura mt-3 max-w-[58ch]">
             Abastecemos dietéticas, almacenes, supermercados y gastronomía en Mendoza, San Juan y San Luis. Precios mayoristas con entrega directa.
           </p>

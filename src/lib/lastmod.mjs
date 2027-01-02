@@ -53,7 +53,7 @@ function componentesHome() {
 }
 
 /** Devuelve un Map<pathname, Date> con el lastmod de cada URL del sitio. */
-export function construirLastmod(slugs, slugsMarcas = []) {
+export function construirLastmod(slugs, slugsMarcas = [], slugsGuias = []) {
   const mapa = new Map();
 
   mapa.set('/', masReciente(['src/pages/index.astro', DATOS, LAYOUT, ...componentesHome()]));
@@ -73,6 +73,16 @@ export function construirLastmod(slugs, slugsMarcas = []) {
       masReciente([`src/content/marcas/${slug}.yaml`, DATOS_MARCAS, PRODUCTOS, 'src/pages/marcas/[slug].astro', LAYOUT])
     );
   }
+
+  for (const slug of ['mendoza', 'san-juan', 'san-luis']) {
+    mapa.set(`/cobertura/${slug}/`, masReciente(['src/data/provincias.ts', 'src/pages/cobertura/[slug].astro', LAYOUT]));
+  }
+
+  const guias = slugsGuias.map(slug => `src/content/guias/${slug}.yaml`);
+  mapa.set('/guias/', masReciente(['src/pages/guias/index.astro', ...guias, LAYOUT]));
+  slugsGuias.forEach((slug, i) => {
+    mapa.set(`/guias/${slug}/`, masReciente([guias[i], 'src/pages/guias/[slug].astro', LAYOUT]));
+  });
 
   return mapa;
 }

@@ -1,0 +1,26 @@
+orden: 1
+pregunta: "¿El pochoclo tiene gluten?"
+titulo: "¿El Pochoclo Tiene Gluten? Cuál Es Sin Gluten y Sin TACC"
+descripcion: "El maíz no tiene gluten, pero no todo pochoclo es apto. Qué mirar en el dulce, el salado y el de microondas para elegirlo sin gluten y sin TACC."
+respuesta: "El maíz pisingallo no tiene gluten, así que el pochoclo por sí solo tampoco. Pero eso no alcanza para decir que un pochoclo es apto: los saborizantes y la contaminación en la fábrica o en el local pueden sumarlo. El envasado es seguro cuando lleva el símbolo oficial sin gluten o sin TACC."
+categoria: pochoclos
+secciones:
+  - titulo: Dulce, salado y de microondas
+    cuerpo: |
+      En el dulce hay que revisar el caramelo y los colorantes, porque algunas recetas usan
+      extracto de malta de cebada. En el salado saborizado, el punto a mirar es el polvo de
+      queso o manteca, que puede llevar derivados de trigo.
+
+      El de microondas ya viene con grasa y saborizante dentro de la bolsa: no es sólo maíz.
+      Por eso se elige igual que cualquier producto procesado, por el símbolo del envase.
+  - titulo: El pochoclo del cine, la plaza o un cumpleaños
+    cuerpo: |
+      El pochoclo suelto es el más difícil de verificar. Aunque el maíz sea apto, la misma
+      máquina, la pala o el mostrador pueden estar en contacto con productos con gluten, y no
+      hay envase donde comprobarlo. Si no se puede confirmar cómo se prepara, conviene un paquete
+      cerrado y certificado.
+  - titulo: Cómo hacerlo en casa
+    cuerpo: |
+      Alcanza con maíz pisingallo con símbolo sin gluten o sin TACC, aceite y sal o azúcar. La
+      olla, la tapa y la cuchara tienen que estar bien limpias, y conviene no usar maíz
+      comprado a granel, porque se fracciona junto a otros cereales.

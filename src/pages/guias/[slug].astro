@@ -1,0 +1,121 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { categories, categoriasSinProductos } from '../../data/categories.ts';
+import { whatsapp } from '../../lib/contacto.ts';
+
+const SITE_URL = 'https://www.distribuidorasingluten.com.ar';
+
+export async function getStaticPaths() {
+  const guias = (await getCollection('guias')).sort((a, b) => a.data.orden - b.data.orden);
+  return guias.map(guia => ({ params: { slug: guia.id }, props: { guia, otras: guias.filter(g => g !== guia) } }));
+}
+
+interface Props { guia: CollectionEntry<'guias'>; otras: CollectionEntry<'guias'>[] }
+const { guia, otras } = Astro.props;
+const { pregunta, titulo, descripcion, respuesta, secciones, filtro } = guia.data;
+
+const categoria = [...categories, ...categoriasSinProductos].find(c => c.slug === guia.data.categoria);
+if (!categoria) throw new Error(`La guía ${guia.id} apunta a una categoría que no existe: ${guia.data.categoria}`);
+const nombre = categoria.name.toLowerCase();
+const productos = categoria.productos.filter(p => !filtro || new RegExp(filtro, 'i').test(p.nombre)).slice(0, 6);
+
+const parrafos = (texto: string) =>
+  texto.split(/\n\s*\n/).map(p => p.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
+
+const mensaje = `Hola, tengo un comercio y quiero consultar por ${nombre} sin gluten y sin TACC.`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Guías', item: `${SITE_URL}/guias/` },
+        { '@type': 'ListItem', position: 3, name: pregunta },
+      ],
+    },
+    {
+      '@type': 'Article',
+      headline: pregunta,
+      description: descripcion,
+      inLanguage: 'es-AR',
+      mainEntityOfPage: `${SITE_URL}/guias/${guia.id}/`,
+      author: { '@id': `${SITE_URL}/#business` },
+      publisher: { '@id': `${SITE_URL}/#business` },
+    },
+  ],
+};
+---
+
+<Layout title={titulo} description={descripcion} image={categoria.count ? `${SITE_URL}/images/compartir/${categoria.slug}.jpg` : undefined} altCompartir={categoria.count ? `${categoria.name} sin gluten y sin TACC` : undefined}>
+  <Header />
+  <main id="contenido">
+    <article class="contenedor pb-9 lg:pb-12">
+      <nav aria-label="Migas de pan" class="py-3 text-[0.9375rem] lg:py-4">
+        <ol class="flex flex-wrap items-center gap-x-2">
+          <li><a href="/" class="inline-block py-1 underline-offset-4 hover:underline">Inicio</a></li>
+          <li aria-hidden="true">›</li>
+          <li><a href="/guias/" class="inline-block py-1 underline-offset-4 hover:underline">Guías</a></li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page" class="font-semibold">{pregunta}</li>
+        </ol>
+      </nav>
+
+      <div class="mx-auto max-w-[72ch]">
+        <h1 class="cartel !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">{pregunta}</h1>
+        <p class="mt-5 rounded-[12px] bg-cream p-5 font-serif text-lg leading-relaxed sm:p-6 lg:text-xl">{respuesta}</p>
+
+        {secciones.map(s => (
+          <section class="mt-8">
+            <h2 class="titulo">{s.titulo}</h2>
+            {parrafos(s.cuerpo).map(p => <p class="lectura mt-3 text-muted">{p}</p>)}
+          </section>
+        ))}
+
+        <p class="mt-8 border-t border-line pt-5 text-[0.9375rem] text-muted">
+          Esta guía es informativa y no reemplaza la indicación de un profesional de la salud. Para confirmar si un producto es apto, consultá el
+          {' '}<a href="https://www.argentina.gob.ar/anmat/alg" target="_blank" rel="noopener noreferrer" class="text-leaf underline underline-offset-4">listado de alimentos libres de gluten de ANMAT</a>.
+        </p>
+      </div>
+    </article>
+
+    <section class="border-t border-line">
+      <div class="contenedor py-9 lg:py-12">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 class="titulo">{productos.length ? `${categoria.name} sin gluten y sin TACC que distribuimos` : `${categoria.name} sin gluten y sin TACC para tu comercio`}</h2>
+          <a href={`/categorias/${categoria.slug}/`} class="py-2 font-semibold text-leaf underline-offset-4 hover:underline">Ver {nombre} al por mayor</a>
+        </div>
+        {productos.length > 0 && (
+          <div class="mt-3 grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-6">
+            {productos.map(p => <ProductCard producto={p} href={`/categorias/${categoria.slug}/#producto-${p.id}`} />)}
+          </div>
+        )}
+        <p class="lectura mt-5 max-w-[76ch]">
+          Somos mayoristas: {productos.length ? 'vendemos' : `conseguimos ${nombre} a pedido`} para dietéticas, almacenes, kioscos y gastronomía de {' '}
+          <a href="/cobertura/mendoza/" class="text-leaf underline underline-offset-4">Mendoza</a>, <a href="/cobertura/san-juan/" class="text-leaf underline underline-offset-4">San Juan</a> y <a href="/cobertura/san-luis/" class="text-leaf underline underline-offset-4">San Luis</a>. No vendemos a consumidor final.
+        </p>
+        <a href={whatsapp(mensaje)} target="_blank" rel="noopener noreferrer" class="boton boton-verde mt-5">
+          <Icon nombre="whatsapp" tam={18} />
+          Consultar para mi comercio
+        </a>
+
+        <h2 class="titulo mt-10">Otras guías</h2>
+        <ul class="mt-3 border-t border-line">
+          {otras.map(g => (
+            <li class="border-b border-line"><a href={`/guias/${g.id}/`} class="block py-3 font-semibold underline-offset-4 hover:text-leaf hover:underline">{g.data.pregunta}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <WhatsAppButton mensaje={mensaje} />
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Layout>

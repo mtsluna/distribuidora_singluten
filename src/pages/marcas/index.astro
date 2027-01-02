@@ -12,8 +12,8 @@ import { whatsapp } from '../../lib/contacto.ts';
 const SITE_URL = 'https://www.distribuidorasingluten.com.ar';
 const URL_PAGINA = `${SITE_URL}/marcas/`;
 
-const title = 'Marcas Sin Gluten al Por Mayor | Distribuidora Mayorista Cuyo';
-const description = 'Smams, Natuzen, Delicel, Doña Rosa, Julicroc y todas las marcas sin gluten que distribuimos al por mayor en Mendoza, San Juan y San Luis.';
+const title = 'Marcas Sin Gluten y Sin TACC al Por Mayor | Mendoza y Cuyo';
+const description = 'Smams, Natuzen, Delicel, Doña Rosa, Julicroc y más marcas sin gluten y sin TACC que distribuimos al por mayor en Mendoza, San Juan y San Luis.';
 const mensaje = 'Hola, quiero consultar precios mayoristas de las marcas sin gluten que distribuyen.';
 
 /** Marcas de cada categoría, para quien sabe qué producto busca pero no de qué marca. */
@@ -37,7 +37,7 @@ const schema = {
     {
       '@type': 'ItemList',
       '@id': `${URL_PAGINA}#list`,
-      name: 'Marcas sin gluten al por mayor',
+      name: 'Marcas sin gluten y sin TACC al por mayor',
       numberOfItems: marcas.length,
       itemListElement: marcas.map((m, i) => ({
         '@type': 'ListItem', position: i + 1, name: m.name, url: `${URL_PAGINA}${m.slug}/`,
@@ -60,7 +60,7 @@ const schema = {
       </nav>
       <div class="border-b border-line pb-5 sm:text-center">
         <h1 class="cartel !text-[clamp(2.25rem,1.7rem+2.4vw,3.75rem)]">
-          Marcas <br class="sm:hidden" /><span class="text-leaf">sin gluten al por mayor</span>
+          Marcas <br class="sm:hidden" /><span class="text-leaf">sin gluten y sin TACC al por mayor</span>
         </h1>
         <p class="lectura mx-auto mt-3 max-w-[70ch] text-muted">
           Todos los productos del catálogo están certificados por ANMAT como libres de gluten. Elegí una para ver sus productos y pedinos precios para tu comercio en Mendoza, San Juan o San Luis.
@@ -74,7 +74,7 @@ const schema = {
 
     <section class="border-t border-line">
       <div class="contenedor py-9 lg:py-12">
-        <h2 class="titulo">Marcas sin gluten por tipo de producto</h2>
+        <h2 class="titulo">Marcas sin gluten y sin TACC por tipo de producto</h2>
         <div class="mt-4 grid gap-x-12 md:grid-cols-2">
           {porCategoria.map(({ categoria, marcas }) => (
             <div class="border-b border-line py-4">
